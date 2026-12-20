@@ -1,6 +1,6 @@
 # 03 - Tareas
 
-Estado: esqueleto. Lo completa la sesion principal despues del diseño.
+Estado: plan del MVP (T-004). Las tareas de las oleadas 2 en adelante se pueden partir o reordenar al cerrar el contrato (T-007); los cambios se anotan aquí.
 
 Fuente de verdad del trabajo (seccion 7 de `01-pipeline-desarrollo.md`). Los requisitos (RF) y reglas (DR) citados estan en `02-diseno-solucion.md`.
 
@@ -17,11 +17,16 @@ Fuente de verdad del trabajo (seccion 7 de `01-pipeline-desarrollo.md`). Los req
 Las tareas de una misma oleada pueden correr en paralelo. Una oleada empieza cuando termina la anterior, salvo las dependencias indicadas.
 
 ```text
-Oleada 0  Preparacion      (agentes, plantilla de PR, controles de CI)
-Oleada 1  Base             criterios ─► contrato ─► esqueletos de backend y frontend ─► base de tests
-Oleada 2+ Funcionalidad    por area, de a una oleada
-Oleada N  Integracion      E2E y documentacion final
+Oleada 0  Preparacion      dominio, plantilla, ADR, diseño, plan
+Oleada 1  Base             criterios ─► contrato y ADR de sincronizacion ─► esqueletos ─► base de tests y jobs de CI
+Oleada 2  Motor de reglas  cartas en JSON, turno, habilidades, combate, mercado, deshacer (backend/Rules/)
+Oleada 3  Servidor e IA    vistas, validacion, tipos de partida, invitaciones, IA basica, simulador (backend/Server/, backend/Sim/)
+Oleada 4  Cliente          menu, mesa, red, repeticion, historial (frontend/)
+Oleada 5  Partida libre    sincronizacion entre los dos juegos (segun T-007)
+Oleada 6  Integracion      E2E, ejecutable de Windows, prueba del humano
 ```
+
+Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contra la IA. La oleada 5 agrega la partida libre.
 
 ## 3. Lista de tareas
 
@@ -33,18 +38,68 @@ Oleada N  Integracion      E2E y documentacion final
 | T-001 | Adaptar la plantilla al stack: pipeline, agentes, permisos y controles de CI | Sesion principal | T-002 | `docs/01-pipeline-desarrollo.md`, `.kiro/agents/`, `scripts/ci/`, `.gitignore` | hecha |
 | T-002 | ADR 001: stack y arquitectura (Godot 4.7.2 .NET, C#, anfitrion como servidor) | Arquitecto | T-000 | `docs/adr/001-stack-y-arquitectura.md` | hecha |
 | T-003 | Documento de diseño de la solucion | Sesion principal | T-002 | `docs/02-diseno-solucion.md` | hecha |
-| T-004 | Plan de tareas (este documento) | Sesion principal | T-003 | `docs/03-tareas.md` | pendiente |
+| T-004 | Plan de tareas (este documento) | Sesion principal | T-003 | `docs/03-tareas.md` | en PR |
 
 ### Oleada 1: base
 
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
-| T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces) | Negocio | T-004 | RF y DR | `docs/negocio/` | pendiente |
-| T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` (SDK 10.0.405) y cerrar la parte del SDK de DA-04 | Humano y sesion principal | T-002 | | `global.json` | en PR |
-| T-007 | Contrato v1 (cierra DA-05) y enmienda del ADR 001 pedida en la sección 4 | Arquitecto | T-005, T-006 | | `contract/`, `docs/adr/` | pendiente |
-| T-008 | Esqueleto del backend | Backend | T-007 | | `backend/` | pendiente |
-| T-009 | Esqueleto del frontend | Frontend | T-007 | | `frontend/` | pendiente |
-| T-010 | Base de tests | Tests | T-008, T-009 | | Configuracion de tests | pendiente |
+| T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces), peticiones de la seccion 4 y nombres en español de las cartas | Negocio | T-004 | RF, DR, CL | `docs/negocio/criterios-mvp.md` | pendiente |
+| T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` (SDK 10.0.405) y cerrar la parte del SDK de DA-04 | Humano y sesion principal | T-002 | | `global.json` | hecha |
+| T-007 | Contrato v1 (cierra DA-05): mensajes, vistas, errores, invitacion, resultado, esquema de cartas. ADR 002 de sincronizacion de la partida libre (DO-12) y enmienda del ADR 001 (seccion 4) | Arquitecto | T-005, T-006 | RF-01 a RF-09b, RF-27 a RF-31 | `contract/`, `docs/adr/` | pendiente |
+| T-008 | Esqueleto del backend: solucion y proyectos `Rules`, `Protocol`, `Server`, `Sim`; build y formato en verde | Backend | T-007 | | `backend/` | pendiente |
+| T-009 | Esqueleto del frontend: proyecto Godot 4.7.2 .NET con `net10.0`, `IGameConnection` y `ICardRenderer` vacios, escena principal | Frontend | T-007 | | `frontend/` | pendiente |
+| T-010 | Base de tests: xUnit (version exacta, cierra DA-04), herramienta de pruebas de Godot, tests de aislamiento del ADR 001 seccion 5 | Tests | T-008, T-009 | RNF-04 | `backend/Tests/`, `frontend/tests/` | pendiente |
+| T-011 | Jobs de CI de backend y frontend con los comandos de los planes de T-008 a T-010 | Sesion principal (a pedido del humano) | T-010 | | `.github/workflows/ci.yml` | pendiente |
+
+### Oleada 2: motor de reglas (`backend/Rules/`)
+
+| ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
+|---|---|---|---|---|---|---|
+| T-012 | Modelo de cartas y efectos en JSON; carga y validacion; las 80 cartas del mercado, las basicas y las gemas de fuego | Backend | T-011 | RF-40, DR-10 | `backend/Rules/` | pendiente |
+| T-013 | Estado de partida, zonas, preparacion, turno, robo y barajado con semilla, serializacion | Backend | T-012 | RF-10 a RF-12, RF-25, DR-01, DR-20, DR-21, RNF-04 | `backend/Rules/` | pendiente |
+| T-014 | Habilidades: principal, gasto, aliado, sacrificio, preparar, elecciones, automaticas | Backend | T-013 | RF-20, RF-22, RF-23, DR-11 a DR-16 | `backend/Rules/` | pendiente |
+| T-015 | Combate, aturdir y guardias | Backend | T-014 | DR-30 a DR-35 | `backend/Rules/` | pendiente |
+| T-016 | Mercado y compras, mercado agotado y multiplicador, tope de vida, fatiga, descarte forzado, fin de partida | Backend | T-015 | RF-26, RF-30, DR-02 a DR-06, DR-22 a DR-24 | `backend/Rules/` | pendiente |
+| T-017 | Registro del turno, deshacer y puntos sin retorno | Backend | T-016 | RF-27, RF-28, DR-50 a DR-53 | `backend/Rules/` | pendiente |
+| T-018 | Tests del motor: cada DR y CL, una prueba por carta, determinismo, guardar y restaurar, deshacer | Tests | T-012 (empieza en paralelo y sigue a T-013 a T-017) | DR, CL | `backend/Tests/` | pendiente |
+
+### Oleada 3: servidor de partida e IA (`backend/Server/`, `backend/Sim/`)
+
+| ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
+|---|---|---|---|---|---|---|
+| T-019 | Servidor de partida: sesiones, validacion de jugadas, vistas filtradas, eventos, resultado | Backend | T-017 | RF-21, RF-31, DR-40, DR-41 | `backend/Server/` | pendiente |
+| T-020 | Tipos de partida y relojes: tiempo por turno, tiempo agotado, desconexion, pausa, 48 horas | Backend | T-019 | RF-05 a RF-09 | `backend/Server/` | pendiente |
+| T-021 | Invitaciones: tokens de un solo uso, union, credencial para volver a unirse | Backend | T-019 | RF-01 a RF-04, RNF-03 | `backend/Server/` | pendiente |
+| T-022 | IA basica y simulador por consola | Backend | T-019 | RF-41 a RF-43, RNF-05 | `backend/Server/` o donde decida T-007, `backend/Sim/` | pendiente |
+| T-023 | Tests del servidor, de la IA y del simulador | Tests | T-019 (sigue a T-020 a T-022) | CL-11 a CL-14, CL-17, CL-18 | `backend/Tests/` | pendiente |
+
+### Oleada 4: cliente (`frontend/`)
+
+| ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
+|---|---|---|---|---|---|---|
+| T-024 | Menu: nombre del jugador, crear partida (tipo y tiempo), unirse, jugar contra la IA | Frontend | T-011 | RF-01 a RF-03, RF-07, RF-43, RNF-08 | `frontend/` | pendiente |
+| T-025 | Mesa de juego con arte provisional: mano, mercado, campeones, recursos, elecciones, fin de turno con avisos | Frontend | T-024 | RF-20 a RF-24, RNF-06, RNF-07 | `frontend/` | pendiente |
+| T-026 | Red: ENet con DTLS para el invitado, conexion en memoria para el anfitrion y la IA, modo `--headless` | Frontend | T-021, T-025 | RF-01 a RF-05, RNF-02, RNF-03 | `frontend/` | pendiente |
+| T-027 | Registro, repeticion del turno del rival, deshacer, desconexion y pausa en pantalla | Frontend | T-026 | RF-05, RF-05b, RF-27, RF-27b, RF-28 | `frontend/` | pendiente |
+| T-028 | Fin de partida e historial de resultados en `user://` | Frontend | T-026 | RF-30 a RF-32 | `frontend/` | pendiente |
+| T-029 | Tests del cliente contra un servidor falso | Tests | T-024 (sigue a T-025 a T-028) | | `frontend/tests/` | pendiente |
+
+### Oleada 5: partida libre
+
+| ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
+|---|---|---|---|---|---|---|
+| T-030 | Sincronizacion de la partida libre en el backend: registro del turno, movimientos pendientes, deteccion de copias distintas | Backend | T-028 y el ADR de T-007 | RF-09, RF-09b, CL-20, CL-21 | `backend/` | pendiente |
+| T-031 | Partida libre en el cliente: lista de partidas en curso, envio y recepcion de turnos | Frontend | T-030 | RF-09b, RF-27b | `frontend/` | pendiente |
+| T-032 | Tests de la partida libre | Tests | T-030 | CL-20, CL-21 | `backend/Tests/`, `frontend/tests/` | pendiente |
+
+### Oleada 6: integracion
+
+| ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
+|---|---|---|---|---|---|---|
+| T-033 | E2E: anfitrion e invitado juegan una partida con semilla fija hasta el final; partida libre con un turno pendiente | Tests | T-031 | | `e2e/` | pendiente |
+| T-034 | Ejecutable de Windows y guia para jugar (abrir puerto o Tailscale, invitar) | Frontend y Arquitecto (`README.md`) | T-033 | RNF-01 | `frontend/`, `README.md` | pendiente |
+| T-035 | Prueba del MVP por el humano: partida en red con un amigo y contra la IA | Humano | T-034 | | Notas en `docs/reviews/T-035.md` | pendiente |
 
 ## 4. Peticiones entre agentes
 
@@ -62,8 +117,10 @@ Oleada N  Integracion      E2E y documentacion final
 
 ## 5. Notas
 
-- T-000, T-001 y T-002 se entregan juntas en el PR de `chore/T-001-adaptar-plantilla`: por eso dependen entre sí estando en PR a la vez. T-000 no es una tarea de código y no tiene plan propio; su traza es este PR.
-
-- Frontend empieza en paralelo con Backend porque trabaja contra mocks generados desde el contrato.
+- T-000, T-001 y T-002 se entregaron juntas en el PR de `chore/T-001-adaptar-plantilla`. T-000 no es una tarea de código y no tiene plan propio; su traza es ese PR.
+- La oleada 4 empieza en paralelo con la 2 y la 3: el cliente trabaja contra un servidor falso que devuelve DTOs del contrato. Solo T-026 espera al servidor real (T-021).
+- Tests empieza cada oleada en paralelo con Backend o Frontend, desde los criterios de T-005, sin mirar la implementación.
+- Las tareas de Backend de la oleada 2 son secuenciales porque tocan el mismo motor. Si alguna resulta grande, se parte (por ejemplo T-012 por facción).
+- Cambiar valores de equilibrio de las cartas no es una tarea del MVP; queda para después, con el simulador.
 - Tests escribe desde `docs/negocio/`, sin mirar la implementacion.
 - Cada tarea que crea una capa añade sus jobs de CI pendientes (seccion 11 de `01-pipeline-desarrollo.md`).
