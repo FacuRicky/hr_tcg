@@ -58,7 +58,11 @@ owner() {
 is_test_file() {
   case "$1" in
     backend/*_test.* | backend/*.test.* | backend/*.spec.* | backend/*/tests/* | backend/*/testdata/*) return 0 ;;
+    # Proyectos de test de C#: backend/Tests/ y backend/<Nombre>.Tests/ (ADR 001).
+    # En sh, * tambien acepta "/": backend/*.Tests/* cubre proyectos anidados.
+    backend/Tests/* | backend/*.Tests/* | backend/tests/* | backend/testdata/*) return 0 ;;
     frontend/*.test.* | frontend/*.spec.* | frontend/*/tests/* | frontend/*/testdata/*) return 0 ;;
+    frontend/tests/* | frontend/testdata/*) return 0 ;;
     e2e/*) return 0 ;;
   esac
   return 1

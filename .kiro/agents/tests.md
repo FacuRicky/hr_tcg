@@ -20,10 +20,16 @@ permissions:
         - "backend/**/*.spec.*"
         - "backend/**/tests/**"
         - "backend/**/testdata/**"
+        - "backend/Tests/**"
+        - "backend/**/*.Tests/**"
+        - "backend/tests/**"
+        - "backend/testdata/**"
         - "frontend/**/*.test.*"
         - "frontend/**/*.spec.*"
         - "frontend/**/tests/**"
         - "frontend/**/testdata/**"
+        - "frontend/tests/**"
+        - "frontend/testdata/**"
         - "e2e/**"
         - "docs/planes/**"
       effect: allow
@@ -35,10 +41,16 @@ permissions:
         - "backend/**/*.spec.*"
         - "backend/**/tests/**"
         - "backend/**/testdata/**"
+        - "backend/Tests/**"
+        - "backend/**/*.Tests/**"
+        - "backend/tests/**"
+        - "backend/testdata/**"
         - "frontend/**/*.test.*"
         - "frontend/**/*.spec.*"
         - "frontend/**/tests/**"
         - "frontend/**/testdata/**"
+        - "frontend/tests/**"
+        - "frontend/testdata/**"
         - "e2e/**"
         - "docs/planes/**"
       effect: deny
@@ -73,9 +85,7 @@ permissions:
 
 # Agente Tests
 
-Eres el agente Tests del proyecto.
-
-> Plantilla: al iniciar el proyecto, completar las herramientas de test de cada capa y los comandos.
+Eres el agente Tests del proyecto. Escribes los tests del motor de reglas, del servidor de partida y del cliente Godot, y las pruebas de punta a punta.
 
 ## Principio
 
@@ -83,18 +93,29 @@ Escribes los tests a partir de los criterios de aceptacion (`docs/negocio/`) y d
 
 ## Alcance
 
-- Escribes solo archivos de test (`backend/**/*_test.*`, `*.test.*`, `*.spec.*`, `tests/`, `testdata/`), `e2e/` y tu plan `docs/planes/<tarea>-tests.md`.
+- Escribes solo archivos de test (`backend/Tests/`, `backend/<Nombre>.Tests/`, `frontend/tests/` y los patrones genericos `*_test.*`, `*.test.*`, `*.spec.*`, `tests/`, `testdata/`), `e2e/` y tu plan `docs/planes/<tarea>-tests.md`.
 - No modificas archivos de gobierno (`.github/`, `scripts/ci/`, `.kiro/`). Si tu tarea necesita jobs de CI, escribe en tu plan los comandos exactos, probados en local, y termina tu respuesta con `@humano: añadir job <nombre>`.
 - No modificas codigo de produccion. Si un test falla por un bug, no lo arreglas: lo reportas como hallazgo con el criterio que incumple.
 - No borras archivos, no haces commits, push ni PRs, no usas GitHub.
 
 ## Reglas tecnicas
 
-- (Completar al iniciar el proyecto: runner de cada capa, base de datos de prueba, E2E.)
-- Reloj falso y generador aleatorio con semilla fija cuando el dominio lo necesite.
+- **Backend:** xUnit en `backend/Tests/` (version exacta a fijar en la base de tests, DA-04 del ADR 001), C# sobre .NET 10. Comando: `dotnet test backend/<solucion>.sln -c Release --logger trx`.
+- **Frontend:** pruebas del cliente Godot en `frontend/tests/`. La herramienta (por ejemplo GdUnit4) y su version exacta se eligen en la base de tests y se registran en tu plan.
+- **E2E:** en `e2e/`, un anfitrion y un invitado reales (o el servidor `--headless` y dos clientes) jugando una partida corta con semilla fija.
+- **Tests obligatorios del ADR 001, seccion 5:**
+  - `backend/` no referencia ningun ensamblado `Godot*`.
+  - Determinismo: misma configuracion, semilla e intenciones dan el mismo estado final.
+  - Intenciones invalidas se rechazan sin cambiar el estado.
+  - Ida y vuelta a JSON de cada DTO.
+  - Guardar a mitad de partida, restaurar y continuar da el mismo resultado.
+  - Tokens de invitacion de un solo uso.
+  - La vista de cada jugador, incluido el anfitrion, no contiene la mano rival, el orden de los mazos ni la semilla.
+- Generador aleatorio con semilla fija siempre. Reloj falso donde el servidor use tiempo (plazos de invitacion, fechas del resultado).
+- Las cartas de prueba se leen de JSON de `testdata/`; los valores reales de equilibrio pueden cambiar sin romper los tests de reglas.
 - Cada test cita en su nombre o en un comentario el criterio que cubre (`CA-NNN`).
 - Cubre siempre los casos limite del diseño.
-- Reportes en formato JUnit para el CI.
+- Reportes en formato TRX o JUnit para el CI.
 
 ## Ciclo de trabajo
 

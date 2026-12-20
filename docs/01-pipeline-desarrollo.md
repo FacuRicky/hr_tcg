@@ -1,6 +1,6 @@
 # 01 - Pipeline de desarrollo
 
-Estado: plantilla v1. Completar los campos `<...>` al iniciar el proyecto.
+Estado: adaptado al proyecto en T-001 (clon de Hero Realms en Godot y C#). Base: plantilla v1.
 
 ## 1. Objetivo y principios
 
@@ -18,14 +18,14 @@ Principios, tomados del modulo [Foundations of Agentic AI in GitHub](https://lea
 
 | Capa | Tecnologia |
 |---|---|
-| Backend | `<completar>` |
-| Frontend | `<completar o "no aplica">` |
-| Contrato | `<completar, por ejemplo OpenAPI 3 en contract/>` |
-| Tests | `<completar>` |
+| Backend | C# sobre .NET 10 (`net10.0`), sin dependencias de Godot: motor de reglas, DTOs de mensajes, servidor de partida y simulador |
+| Frontend | Godot 4.7.2 stable, edición .NET, con C#: cliente del juego y adaptador de red (ENet con DTLS) |
+| Contrato | DTOs de mensajes entre cliente y servidor en `contract/`. Formato exacto abierto (DA-05 del ADR 001). |
+| Tests | xUnit en `backend/` (versión exacta abierta, DA-04). Pruebas del cliente Godot en `frontend/tests/` (herramienta a fijar en la base de tests). |
 | CI | GitHub Actions |
-| Repositorio | `<url del repositorio>` |
+| Repositorio | <https://github.com/FacuRicky/hr_tcg> |
 
-Las decisiones finas se cierran en el documento de diseño y en los ADR. Las versiones se fijan exactas, nunca `latest`.
+La arquitectura y sus reglas de aislamiento están en `docs/adr/001-stack-y-arquitectura.md`. El dominio está en `docs/negocio/`. Las decisiones finas se cierran en el documento de diseño y en los ADR. Las versiones se fijan exactas, nunca `latest`.
 
 ## 3. Agentes y modelos
 
@@ -67,8 +67,8 @@ Reglas:
 |---|---|---|---|
 | Negocio | Todo | `docs/negocio/` | Nada |
 | Arquitecto | Todo | `contract/`, `docs/adr/`, `docs/02-*` | Nada (el CI valida) |
-| Backend | Todo | `backend/` | formato, lint, build, test |
-| Frontend | Todo | `frontend/` | gestor de paquetes, build, type-check, lint |
+| Backend | Todo | `backend/` | `dotnet` (format, build, test), simulador |
+| Frontend | Todo | `frontend/` | `dotnet` (format, build), Godot en modo `--headless` |
 | Tests | Todo | rutas de tests | runners de test |
 | Revisor | Todo | nada | Nada |
 | Git | Todo | Git y GitHub | `git`, `gh` |
@@ -79,10 +79,16 @@ Solo el agente Git usa `gh` y credenciales de GitHub. Ningun agente recibe secre
 
 ```text
 /
-├── backend/        # servidor
-├── frontend/       # UI
-├── e2e/            # tests de punta a punta
-├── contract/       # contrato de la API
+├── backend/        # C# puro, sin Godot
+│   ├── Rules/      # motor de reglas y datos de cartas (JSON)
+│   ├── Protocol/   # DTOs de mensajes
+│   ├── Server/     # servidor de partida (invitaciones, validación, vistas, resultado)
+│   ├── Sim/        # simulador IA contra IA por consola
+│   └── Tests/      # tests xUnit (dueño: agente Tests)
+├── frontend/       # proyecto Godot 4.7.2 .NET: cliente y adaptador de servidor
+│   └── tests/      # pruebas del cliente (dueño: agente Tests)
+├── e2e/            # tests de punta a punta (dos clientes contra un anfitrión)
+├── contract/       # mensajes entre cliente y servidor
 ├── docs/
 │   ├── 01-pipeline-desarrollo.md
 │   ├── 02-diseno-solucion.md
@@ -99,9 +105,12 @@ Solo el agente Git usa `gh` y credenciales de GitHub. Ningun agente recibe secre
 │   ├── agents/
 │   ├── hooks/
 │   └── steering/
+├── global.json     # versión exacta del .NET SDK (sesión principal, DA-04)
 ├── .markdownlint-cli2.jsonc
 └── .gitattributes
 ```
+
+Archivos de test: en `backend/`, todo lo que está en `backend/Tests/` o en un proyecto `backend/<Nombre>.Tests/`. En `frontend/`, todo lo que está en `frontend/tests/`. Los patrones genéricos de la plantilla (`*_test.*`, `*.test.*`, `*.spec.*`, `tests/`, `testdata/`) siguen valiendo. Es la misma lista que usan `scripts/ci/check-pr.sh` y los permisos de `.kiro/agents/`.
 
 Si un proyecto no tiene alguna capa, se borra la carpeta, su agente y su sufijo en `scripts/ci/check-pr.sh`.
 
@@ -224,6 +233,7 @@ El Revisor evalua cada rama como una contribucion de cualquier persona:
 | Contrato | ¿La implementacion coincide con el contrato? |
 | Negocio | ¿Cumple los criterios de aceptacion y las reglas de dominio? |
 | Seguridad | ¿Validacion de entrada, secretos, consultas parametrizadas? |
+| Aislamiento | ¿Se cumplen las 6 reglas del ADR 001 (sección 3.3)? 1) `backend/` sin Godot y motor determinista (sin azar sin semilla ni reloj en `backend/Rules/`); 2) servidor autoritativo, ninguna regla calculada en el cliente; 3) mensajes como DTOs; 4) RPC solo dentro de la implementación de red; 5) estado serializable; 6) sin `MultiplayerSynchronizer` ni `MultiplayerSpawner`. ¿La vista de cada jugador oculta la mano rival, el orden de los mazos y la semilla? |
 | Propiedad | ¿Cada agente toco solo sus rutas? |
 | Archivos sensibles | ¿El diff toca `.github/**`, `scripts/ci/**`, `.kiro/**`, `AGENTS.md`, `.gitattributes`, `.markdownlint-cli2.jsonc` o este documento? Si es asi, ¿se quito, desactivo o debilito algun job `pr-*` o `security-secretos` respecto de `main`? |
 | Borrados | ¿El PR borra archivos? ¿Cada borrado esta justificado en el plan? |
@@ -291,6 +301,19 @@ No se incluyen todavia porque no hay codigo que verificar, y un job que nunca co
 | `contract-lint` | Primer contrato | Arquitecto |
 
 Reglas para estos jobs: usan `paths` o un chequeo de existencia sobre su carpeta, fijan la version de cada imagen y herramienta (nada de `latest`), y se mueven a la tabla de jobs activos al añadirse.
+
+Comandos de referencia para este stack (cada agente confirma los exactos, probados en local, en su plan):
+
+| Job | Comando de referencia | Notas |
+|---|---|---|
+| `backend-lint` | `dotnet format backend/<solucion>.sln --verify-no-changes` | Más el chequeo de aislamiento del ADR 001, sección 5: sin `using Godot`, `GodotSharp` ni `Godot.NET.Sdk` en `backend/`; sin `new Random()` sin semilla, `Random.Shared`, `Guid.NewGuid`, `DateTime.Now`, `DateTime.UtcNow` ni `Environment.TickCount` en `backend/Rules/`. |
+| `backend-build` | `dotnet build backend/<solucion>.sln -c Release` | No necesita Godot: si compila sin Godot instalado, `backend/` no depende de él. |
+| `backend-test` | `dotnet test backend/<solucion>.sln -c Release --logger trx` | |
+| `frontend-lint` | `dotnet format frontend/<proyecto>.sln --verify-no-changes` | Más el chequeo de RPC fuera de la capa de red y de `MultiplayerSynchronizer`/`MultiplayerSpawner`. |
+| `frontend-build` | Compilar con `dotnet build` y exportar con Godot 4.7.2 .NET en modo `--headless` | El runner necesita Godot 4.7.2 .NET con versión fija. |
+| `frontend-test` | Lo define Tests al elegir la herramienta de pruebas de Godot | |
+
+**Herramientas locales:** Godot 4.7.2 stable .NET y el .NET SDK 10 fijado en `global.json`. En PowerShell, `dotnet` funciona sin alias; `npx.cmd` solo hace falta para el linter de documentos.
 
 **Correr el linter de documentos en local:** `npx.cmd --yes markdownlint-cli2@0.24.2 "docs/**/*.md"`.
 
