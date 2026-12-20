@@ -29,10 +29,10 @@ Oleada N  Integracion      E2E y documentacion final
 
 | ID | Tarea | Agente | Depende de | Entregable | Estado |
 |---|---|---|---|---|---|
-| T-000 | Investigacion del dominio: reglas, cartas y diferencias del juego digital | Sesion principal | | `docs/negocio/hero-realms-referencia.md`, `docs/negocio/hero-realms-digital-vs-fisico.md` | en PR |
-| T-001 | Adaptar la plantilla al stack: pipeline, agentes, permisos y controles de CI | Sesion principal | T-002 | `docs/01-pipeline-desarrollo.md`, `.kiro/agents/`, `scripts/ci/`, `.gitignore` | en PR |
-| T-002 | ADR 001: stack y arquitectura (Godot 4.7.2 .NET, C#, anfitrion como servidor) | Arquitecto | T-000 | `docs/adr/001-stack-y-arquitectura.md` | en PR |
-| T-003 | Documento de diseño de la solucion | Sesion principal | T-002 | `docs/02-diseno-solucion.md` | en PR |
+| T-000 | Investigacion del dominio: reglas, cartas y diferencias del juego digital | Sesion principal | | `docs/negocio/hero-realms-referencia.md`, `docs/negocio/hero-realms-digital-vs-fisico.md` | hecha |
+| T-001 | Adaptar la plantilla al stack: pipeline, agentes, permisos y controles de CI | Sesion principal | T-002 | `docs/01-pipeline-desarrollo.md`, `.kiro/agents/`, `scripts/ci/`, `.gitignore` | hecha |
+| T-002 | ADR 001: stack y arquitectura (Godot 4.7.2 .NET, C#, anfitrion como servidor) | Arquitecto | T-000 | `docs/adr/001-stack-y-arquitectura.md` | hecha |
+| T-003 | Documento de diseño de la solucion | Sesion principal | T-002 | `docs/02-diseno-solucion.md` | hecha |
 | T-004 | Plan de tareas (este documento) | Sesion principal | T-003 | `docs/03-tareas.md` | pendiente |
 
 ### Oleada 1: base
@@ -40,7 +40,7 @@ Oleada N  Integracion      E2E y documentacion final
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
 | T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces) | Negocio | T-004 | RF y DR | `docs/negocio/` | pendiente |
-| T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` y cerrar DA-04 | Humano y sesion principal | T-002 | | `global.json` | pendiente |
+| T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` (SDK 10.0.405) y cerrar la parte del SDK de DA-04 | Humano y sesion principal | T-002 | | `global.json` | en PR |
 | T-007 | Contrato v1 (cierra DA-05) y enmienda del ADR 001 pedida en la sección 4 | Arquitecto | T-005, T-006 | | `contract/`, `docs/adr/` | pendiente |
 | T-008 | Esqueleto del backend | Backend | T-007 | | `backend/` | pendiente |
 | T-009 | Esqueleto del frontend | Frontend | T-007 | | `frontend/` | pendiente |
