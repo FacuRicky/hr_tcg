@@ -1,0 +1,128 @@
+# Pipeline base. Descripcion y jobs previstos: docs/01-pipeline-desarrollo.md, seccion 11.
+#
+# Jobs pendientes (se anaden en el PR que crea cada capa, a pedido del humano):
+#   backend-lint, backend-build, backend-test
+#   frontend-lint, frontend-build, frontend-test
+#   e2e
+#
+# Seguridad: el titulo del PR y el nombre de la rama son datos no confiables.
+# Nunca se interpolan con ${{ }} dentro de `run`: se pasan por `env`.
+#
+# Antes de usar la plantilla en serio: fijar cada accion por SHA de commit
+# (por ejemplo actions/checkout@<sha> # v4) y revisar las versiones.
+
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-convenciones:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Convenciones de rama, titulo y commits
+        env:
+          BRANCH: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/ci/check-conventions.sh
+
+  # Codigo de salida 3 = aviso: el job termina en verde y deja una anotacion.
+  pr-rutas:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Cada agente toca solo sus rutas
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          rc=0
+          sh scripts/ci/check-pr.sh rutas || rc=$?
+          if [ "$rc" -eq 3 ]; then echo "::warning title=pr-rutas::Revisar a mano, ver el log"; exit 0; fi
+          exit "$rc"
+
+  pr-borrados:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Los borrados requieren la etiqueta borrado-aprobado
+        env:
+          BRANCH: ${{ github.head_ref }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          rc=0
+          sh scripts/ci/check-pr.sh borrados || rc=$?
+          if [ "$rc" -eq 3 ]; then echo "::warning title=pr-borrados::Hay borrados aprobados con etiqueta"; exit 0; fi
+          exit "$rc"
+
+  pr-archivos-sensibles:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Aviso si se modifican archivos sensibles
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          rc=0
+          sh scripts/ci/check-pr.sh sensibles || rc=$?
+          if [ "$rc" -eq 3 ]; then echo "::warning title=archivos-sensibles::El PR toca archivos sensibles, revisar linea por linea"; exit 0; fi
+          exit "$rc"
+
+  docs-markdown:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Formato de los documentos
+        run: npx --yes markdownlint-cli2@0.24.2 "docs/**/*.md"
+
+  security-secretos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Deteccion de secretos en todo el historial
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo zricethezav/gitleaks:v8.30.1 \
+            git --redact --verbose --report-format json --report-path /repo/gitleaks-report.json .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+          retention-days: 7
+          if-no-files-found: ignore

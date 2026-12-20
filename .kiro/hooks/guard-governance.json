@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Confirmar cambios en archivos de gobierno",
+      "trigger": "PreToolUse",
+      "description": "Antes de escribir o ejecutar un comando, si el objetivo es .github/, scripts/ci/ o .kiro/, pide confirmacion al humano.",
+      "matcher": "^(fs_write|fs_append|str_replace|delete_file|execute_pwsh|execute_bash)$",
+      "action": {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .kiro/hooks/guard-governance.ps1",
+        "timeout": 15
+      }
+    }
+  ]
+}

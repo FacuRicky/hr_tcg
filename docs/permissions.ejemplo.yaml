@@ -1,0 +1,44 @@
+# Ejemplo de permisos de Kiro para este metodo de trabajo.
+#
+# NO se aplica solo: es un archivo del humano, fuera del repositorio.
+# Copiar lo que corresponda a  C:\Users\<usuario>\.kiro\settings\permissions.yaml
+# y ajustar las rutas a la estructura del proyecto.
+#
+# Kiro comprueba cada accion de un agente contra sus propios permisos y contra
+# los de la sesion principal: gana el mas estricto.
+
+rules:
+  # Lanzar agentes sin pedir aprobacion.
+  - capability: subagent
+    effect: allow
+
+  # Escrituras en las rutas de trabajo. Los archivos de gobierno
+  # (.github, scripts/ci, .kiro) no estan: siguen preguntando.
+  - capability: fs_write
+    effect: allow
+    match: ["docs/**", "backend/**", "frontend/**", "e2e/**", "contract/**", "README.md", ".tmp/**"]
+
+  # Comandos de lectura, lint, build y tests. Agregar los del stack elegido.
+  - capability: shell
+    effect: allow
+    match:
+      - "git fetch*"
+      - "git ls-remote*"
+      - "git switch*"
+      - "git add *"
+      - "git commit *"
+      - "npm.cmd ci*"
+      - "npm.cmd install *"
+      - "npm.cmd run *"
+      - "npx.cmd --yes markdownlint-cli2@0.24.2 *"
+
+  # OPCIONAL, para que el agente Git trabaje sin pedir confirmacion en cada paso.
+  # Riesgo: publican en GitHub. Dejarlas fuera si se prefiere aprobar cada push y cada PR.
+  # El agente Git ya tiene bloqueados force push, rebase, reset, merge y aprobar PRs.
+  # - capability: shell
+  #   effect: allow
+  #   match:
+  #     - "git push -u origin *"
+  #     - "git merge --ff-only origin/main"
+  #     - "gh pr create *"
+  #     - "gh pr list*"

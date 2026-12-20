@@ -1,0 +1,4 @@
+# Normaliza finales de linea en el repositorio.
+* text=auto
+# Los scripts de shell corren en Linux (runners de GitHub): siempre LF.
+*.sh text eol=lf

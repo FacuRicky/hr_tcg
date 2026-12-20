@@ -1,0 +1,11 @@
+{
+  // Configuracion de markdownlint para docs/.
+  "config": {
+    "default": true,
+    // Documentos de prosa: no se limita el largo de linea.
+    "MD013": false,
+    // Estilo de separadores de tablas: se acepta la forma compacta |---|.
+    "MD060": false
+  },
+  "ignores": ["node_modules/**"]
+}
