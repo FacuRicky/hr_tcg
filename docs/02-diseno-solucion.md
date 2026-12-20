@@ -297,7 +297,7 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | D-26 | La IA desempata compras del mismo coste por la carta más a la izquierda de la fila (RF-42). | Decisión del humano. |
 | D-27 | La partida libre sincroniza enviando el registro exacto del turno; la mano y el mazo no salen del PC de cada jugador (RF-09b). | Decisión del humano. |
 | D-28 | Se guarda la secuencia exacta de cada turno y el rival la puede ver repetida (RF-27, RF-27b). | Decisión del humano. |
-| D-29 | Deshacer entra en el MVP, hasta el último punto sin retorno: comprar de la fila, robar, revelar, barajar o usar el azar (RF-28, DR-50 a DR-53). Reemplaza la exclusión de D10 en D-06. | Decisión del humano. Supuestos de la sesión: comprar una gema de fuego se puede deshacer (DR-51); deshacer no devuelve el tiempo del turno. |
+| D-29 | Deshacer entra en el MVP, hasta el último punto sin retorno: comprar de la fila, robar, revelar, barajar o usar el azar (RF-28, DR-50 a DR-53). Reemplaza la exclusión de D10 en D-06. | Decisión del humano, incluidos que comprar una gema de fuego se puede deshacer (DR-51) y que deshacer no devuelve el tiempo del turno. |
 
 ### 10.2 Decisiones abiertas
 
