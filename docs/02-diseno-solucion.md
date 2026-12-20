@@ -20,7 +20,9 @@ Un clon de Hero Realms para PC, hecho en Godot y C#, para jugar con amigos en l�
 - Récords guardados en local.
 - Todo en español.
 
-**Fuera del MVP** (sección 11): clases de personaje, niveles, 2 contra 2, jefes, deshacer, API de récords, Steam.
+- Registro exacto de cada turno, repetición del turno del rival y deshacer hasta el último punto sin retorno.
+
+**Fuera del MVP** (sección 11): clases de personaje, niveles, 2 contra 2, jefes, API de récords, Steam.
 
 ## 2. Requisitos funcionales (RF)
 
@@ -38,7 +40,7 @@ Un clon de Hero Realms para PC, hecho en Godot y C#, para jugar con amigos en l�
 | RF-07 | **Tipo de partida.** Al crear la partida, el anfitrión elige: **con tiempo**, con un límite por turno de 40 segundos, 1 minuto o 3 minutos; o **libre**, sin límite por turno y con una duración máxima de 48 horas desde la creación. Los dos jugadores ven el tipo de partida y, si hay límite, el tiempo que le queda al jugador activo. |
 | RF-08 | **Tiempo agotado.** En una partida con tiempo, si el jugador activo agota su tiempo, pierde el turno: se aplican la fase de descarte y la de robo como si hubiera terminado el turno, sin resolver lo pendiente. |
 | RF-09 | **Límite de 48 horas.** En una partida libre, al cumplirse 48 horas desde la creación la partida termina y gana el jugador con más vida. Con la misma vida, es empate. Si las 48 horas vencen con los juegos cerrados, se aplica esta regla con el último estado sincronizado en cuanto cualquiera de los dos abre la lista de partidas en curso. Los movimientos pendientes de envío después de las 48 horas no cuentan. |
-| RF-09b | **Partida libre.** No hay límite por turno, pausa ni cuenta atrás: cada jugador juega su turno cuando quiere, aunque el rival no esté conectado. Al terminar el turno, el movimiento se envía al juego del rival y los dos sincronizan el estado. Si el rival no está conectado, el movimiento queda pendiente y se envía cuando los dos coincidan conectados. La partida se guarda en el PC de cada jugador y aparece en la lista de **partidas en curso**. Las 48 horas cuentan desde la creación aunque los juegos estén cerrados. Cómo se implementa la sincronización está en DO-12. Las notificaciones de "tu rival jugó" quedan para la etapa de la nube (backlog). |
+| RF-09b | **Partida libre.** No hay límite por turno, pausa ni cuenta atrás: cada jugador juega su turno cuando quiere, aunque el rival no esté conectado. Al terminar el turno, se envía al juego del rival el registro exacto del turno (RF-27): cartas jugadas, habilidades, compras, daño hecho a cada objetivo y demás efectos, en orden. La mano y el mazo de cada jugador no salen de su PC: el rival recibe solo lo que se jugó o se reveló. Con eso, los dos sincronizan el estado y el rival puede ver la repetición (RF-27b). Si el rival no está conectado, el movimiento queda pendiente y se envía cuando los dos coincidan conectados. La partida se guarda en el PC de cada jugador y aparece en la lista de **partidas en curso**. Las 48 horas cuentan desde la creación aunque los juegos estén cerrados. Cómo se implementa la sincronización está en DO-12. Las notificaciones de "tu rival jugó" quedan para la etapa de la nube (backlog). |
 
 ### 2.2 Preparación
 
@@ -59,7 +61,9 @@ Un clon de Hero Realms para PC, hecho en Godot y C#, para jugar con amigos en l�
 | RF-24 | **Fin de turno:** el jugador lo termina con un botón. Si le quedan habilidades sin usar, combate sin gastar o una carta que puede comprar, el juego le avisa y le pide confirmación (D9). |
 | RF-25 | Al terminar el turno se aplica la fase de descarte y la de robo (DR-20 y DR-21), y el turno pasa al rival. |
 | RF-26 | **Descarte forzado (D3):** si un efecto obliga al rival a descartar, el rival elige qué carta descartar al comienzo de su propio turno. |
-| RF-27 | El juego muestra un **registro** de lo que pasa en la partida (cartas jugadas, compras, ataques, aturdimientos, descartes). |
+| RF-27 | **Registro de la jugada.** El servidor guarda la secuencia exacta de lo que pasa en cada turno, en orden: cartas jugadas, habilidades usadas, compras, ataques con el daño hecho a cada objetivo, aturdimientos, sacrificios, descartes y vida ganada o perdida. El juego muestra ese registro a los dos jugadores. |
+| RF-27b | **Repetición del turno del rival.** Cuando el rival termina su turno, el jugador puede ver su turno repetido paso a paso, en el mismo orden en que ocurrió. En una partida con tiempo lo ve mientras ocurre; en una partida libre, al recibir el turno. Las jugadas deshechas (RF-28) no aparecen en la repetición. |
+| RF-28 | **Deshacer.** Durante su turno, el jugador puede deshacer su última acción, y repetir para deshacer varias, hasta el último **punto sin retorno** de su turno (DR-50). Por ejemplo, se puede deshacer el sacrificio de una carta, jugar una carta, usar una habilidad o un ataque. Deshacer devuelve el estado exactamente a como estaba antes de esa acción, incluidos oro, combate, vida y daño de los campeones. En una partida con tiempo, deshacer no devuelve el tiempo gastado. |
 
 ### 2.4 Fin de partida y récords
 
@@ -126,7 +130,16 @@ Resumen normativo de `hero-realms-referencia.md` con los cambios digitales aplic
 | DR-34 | "Aturde al campeón objetivo" aturde sin gastar combate y respeta DR-32. |
 | DR-35 | Un jugador no puede atacar ni elegir como objetivo de un efecto dañino a sí mismo ni a sus campeones. |
 
-### 3.5 Información oculta
+### 3.5 Puntos sin retorno
+
+| ID | Regla |
+|---|---|
+| DR-50 | Una acción es un **punto sin retorno** si revela información nueva o usa el azar. A partir de ella no se puede deshacer nada anterior. Son puntos sin retorno: comprar una carta de la fila (sale una carta nueva del mazo de mercado); robar o revelar una carta del mazo; barajar el descarte para formar un mazo nuevo; cualquier efecto que use el azar. |
+| DR-51 | Comprar una gema de fuego no revela nada y se puede deshacer. |
+| DR-52 | Terminar el turno y terminar la partida (DR-03) son siempre puntos sin retorno. |
+| DR-53 | Deshacer solo afecta a las acciones del jugador activo en su turno. No se pueden deshacer acciones del rival ni de turnos anteriores. |
+
+### 3.6 Información oculta
 
 | ID | Regla |
 |---|---|
@@ -173,6 +186,11 @@ Negocio y Tests parten de esta lista.
 | CL-19 | Con el multiplicador en x3, se atacan 2 puntos de combate a un campeón de defensa 5 | Recibe 6 de daño y queda aturdido (DR-06). |
 | CL-20 | Las 48 horas de una partida libre vencen con los juegos cerrados | Al abrir la lista de partidas en curso, la partida termina con el último estado sincronizado (RF-09). |
 | CL-21 | En una partida libre, un jugador juega su turno con el rival desconectado | El movimiento queda pendiente en su PC y se envía cuando los dos coincidan conectados (RF-09b). |
+| CL-22 | El jugador sacrifica una gema de fuego por 3 de combate y quiere deshacerlo | Vuelve a tener la gema en juego y pierde los 3 de combate (RF-28). |
+| CL-23 | El jugador juega una carta que roba otra y quiere deshacer la jugada | No puede: robar es un punto sin retorno (DR-50). Solo puede deshacer lo que hizo después del robo. |
+| CL-24 | El jugador compra una carta de la fila y quiere deshacer la compra | No puede: salió una carta nueva del mazo de mercado (DR-50). |
+| CL-25 | El jugador ataca a un campeón, lo aturde y deshace el ataque | El campeón vuelve a la mesa del rival con el daño que tenía antes, y el combate vuelve a la reserva. |
+| CL-26 | El jugador deshace un ataque que había llevado la vida del rival a 0 | No puede: la partida termina al instante (DR-03), así que es un punto sin retorno. |
 
 ## 6. Arquitectura
 
@@ -207,8 +225,10 @@ Modelo conceptual. Los nombres exactos y el esquema JSON los fija el Arquitecto 
 | Configuración de partida | Tipo de partida (con tiempo o libre) y límite por turno, largo de la fila, mazo y vida inicial por jugador, poderes por jugador (vacíos en el MVP), turno de inicio de la fatiga y su daño, versión de los datos de cartas. |
 | Estado de partida | Configuración, jugadores, mercado, número de turno, jugador activo, fase, elección pendiente, multiplicador de daño y turno en que se agotó el mercado, estado del generador aleatorio. Serializable. Vive en `backend/Rules/` y no contiene relojes. |
 | Sesión de partida | Lo que maneja el servidor de partida (`backend/Server/`) y no el motor: fecha de creación (para las 48 horas), tiempo restante del turno, estado de conexión de cada jugador, pausa y su cuenta atrás, invitaciones y credenciales para volver a unirse. También se guarda y se restaura en la partida libre. |
-| Jugada (intención) | Lo que envía el cliente: jugar carta, usar habilidad, comprar, atacar, elegir, terminar turno, rendirse. |
-| Evento | Lo que pasó como consecuencia de una jugada, para el registro y la animación. |
+| Jugada (intención) | Lo que envía el cliente: jugar carta, usar habilidad, comprar, atacar, elegir, deshacer, terminar turno, rendirse. |
+| Evento | Lo que pasó como consecuencia de una jugada, para el registro, la repetición y la animación. Indica si es un punto sin retorno. |
+| Registro del turno | Secuencia ordenada de eventos de un turno (RF-27). Es lo que se envía al rival en la partida libre y lo que se repite. |
+| Historial para deshacer | Copias del estado desde el último punto sin retorno del turno. Se vacía en cada punto sin retorno y al terminar el turno (DR-50). |
 | Vista de jugador | Lo que un jugador puede ver del estado (DR-40, DR-41) y sus jugadas válidas. |
 | Resultado de partida | Ver RF-31 y ADR 001, sección 3.11. |
 
@@ -227,6 +247,9 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | Servidor → cliente | Elección pedida | Opciones válidas cuando un efecto requiere elegir. |
 | Servidor → cliente | Partida terminada | Resultado de la partida. |
 | Servidor → cliente | Rival desconectado o reconectado | Estado de la conexión del otro jugador. |
+| Servidor → cliente | Acción deshecha | Qué eventos se deshicieron y la vista nueva, a los dos jugadores. |
+| Servidor → cliente | Registro del turno | La secuencia exacta del turno terminado, para la repetición. |
+| Juego → juego (partida libre) | Turno del rival | El registro del turno, según DO-12. |
 
 ## 9. Estrategia de tests
 
@@ -251,7 +274,7 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | D-03 | MVP con mazo inicial genérico y 50 de vida. Las clases van en la siguiente etapa. | Decisión del humano: más simple de construir y equilibrar. |
 | D-04 | Fila de mercado de 5 cartas, configurable. | Decisión del humano. |
 | D-05 | Del juego digital entran en el MVP: tope de vida (D1), fatiga (D2), descarte en el turno propio (D3), habilidades automáticas (D4), un solo modificador de compra (D5), confirmación automática de la única opción (D7) y avisos antes de terminar el turno (D9). | Son los cambios de reglas y comodidades que no dependen de clases ni de deshacer. |
-| D-06 | Quedan fuera del MVP: arco y flechas (D6, son del Ranger) y deshacer (D10). El temporizador (D8) entra con otra forma, ver D-09. | D6 no aplica sin clases. Deshacer queda en el backlog. |
+| D-06 | Queda fuera del MVP: arco y flechas (D6, son del Ranger). El temporizador (D8) entra con otra forma (D-09) y deshacer (D10) también entra (D-29). | D6 no aplica sin clases. |
 | D-07 | Récords en local; API central en Vercel más adelante. | ADR 001, sección 3.11. |
 | D-08 | Nombres provisionales en español para las clases futuras: el Clérigo, el Guerrero, el Explorador, el Ladrón y el Mago. | Decisión del humano. |
 | D-09 | Dos tipos de partida: con tiempo por turno (40 s, 1 min o 3 min) o libre (sin límite por turno, máximo 48 horas). Reemplaza la DO-02 original. | Decisión del humano (RF-07 a RF-09). |
@@ -272,6 +295,9 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | D-24 | Las habilidades de sacrificio siempre son manuales; las de gasto y aliado sin elección son automáticas (RF-22). | Corrección de la revisión: el sacrificio hace perder la carta. |
 | D-25 | Si el anfitrión cierra el juego en una partida con tiempo, la partida termina sin resultado guardado (CL-14). | Decisión del humano. |
 | D-26 | La IA desempata compras del mismo coste por la carta más a la izquierda de la fila (RF-42). | Decisión del humano. |
+| D-27 | La partida libre sincroniza enviando el registro exacto del turno; la mano y el mazo no salen del PC de cada jugador (RF-09b). | Decisión del humano. |
+| D-28 | Se guarda la secuencia exacta de cada turno y el rival la puede ver repetida (RF-27, RF-27b). | Decisión del humano. |
+| D-29 | Deshacer entra en el MVP, hasta el último punto sin retorno: comprar de la fila, robar, revelar, barajar o usar el azar (RF-28, DR-50 a DR-53). Reemplaza la exclusión de D10 en D-06. | Decisión del humano. Supuestos de la sesión: comprar una gema de fuego se puede deshacer (DR-51); deshacer no devuelve el tiempo del turno. |
 
 ### 10.2 Decisiones abiertas
 
@@ -288,7 +314,7 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | DO-09 | ~~Nombre del jugador~~ | Resuelta: D-14. | — |
 | DO-10 | ~~Partida libre con el anfitrión como servidor~~ | Resuelta: D-21. | — |
 | DO-11 | ~~Fin de la partida libre~~ | Resuelta: D-20. | — |
-| DO-12 | Cómo se sincroniza la partida libre | Propuesta: cada juego guarda su copia del estado y ejecuta el motor; al terminar el turno envía sus movimientos y el otro los aplica. Cada jugador baraja su propio mazo en su PC (la mano y el mazo no salen de él); el mercado usa una semilla compartida. Sin nube, los movimientos solo viajan con los dos juegos abiertos. Costes: el rival no puede comprobar que los robos del otro fueron honestos (un juego modificado podría hacer trampa), y hay que detectar si las dos copias dejan de coincidir. Ventaja: en la nube basta un buzón de movimientos con avisos, que sí puede ir en Vercel. Alternativa: la partida libre también con el anfitrión como servidor, solo jugable con el anfitrión conectado. Requiere un ADR nuevo o enmendar el ADR 001 (opción C, hoy descartada). | Humano, con el Arquitecto |
+| DO-12 | Implementación de la sincronización de la partida libre | El humano decidió el qué (D-27). Falta el cómo, propuesta: cada juego guarda su copia del estado y ejecuta el motor; al terminar el turno envía el registro del turno y el otro lo aplica. Cada jugador baraja su propio mazo en su PC (la mano y el mazo no salen de él); el mercado usa una semilla compartida. Sin nube, los movimientos solo viajan con los dos juegos abiertos. Costes: el rival no puede comprobar que los robos del otro fueron honestos (un juego modificado podría hacer trampa), y hay que detectar si las dos copias dejan de coincidir. Ventaja: en la nube basta un buzón de movimientos con avisos, que sí puede ir en Vercel. Alternativa: la partida libre también con el anfitrión como servidor, solo jugable con el anfitrión conectado. Requiere un ADR nuevo o enmendar el ADR 001 (opción C, hoy descartada). | Humano, con el Arquitecto |
 
 ## 11. Backlog (fuera del MVP)
 
@@ -300,8 +326,7 @@ En orden aproximado de prioridad:
 4. IA más inteligente que la básica, para jugar y para que el simulador mida mejor el equilibrio.
 5. Nube para la partida libre: notificaciones de "tu rival jugó" y entrega de movimientos sin coincidir conectados. Si DO-12 se resuelve con sincronización entre los juegos, basta un buzón de movimientos (puede ir en Vercel); si no, hace falta un servidor de partidas (ASP.NET Core en un VPS, DF-02), porque Vercel no ejecuta .NET.
 6. Cartas nuevas y cambios de equilibrio, medidos con el simulador.
-7. Deshacer (D10).
-8. API central de récords en Vercel y resultado firmado (DF-01, DF-03).
-9. Unirse con un enlace o con Steam (DF-04).
-10. Base de datos en la nube para el nombre y los récords del jugador (con la API de récords).
-11. Arte definitivo.
+7. API central de récords en Vercel y resultado firmado (DF-01, DF-03).
+8. Unirse con un enlace o con Steam (DF-04).
+9. Base de datos en la nube para el nombre y los récords del jugador (con la API de récords).
+10. Arte definitivo.
