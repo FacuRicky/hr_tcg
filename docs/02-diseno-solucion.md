@@ -1,6 +1,6 @@
 # 02 - Diseño de la solución
 
-Estado: v1 (T-003). Decisiones abiertas reunidas en la sección 10.2; solo queda DO-04, para Negocio en T-005. Dueño a partir del merge: el Arquitecto (sección 3 del pipeline); los cambios de comportamiento necesitan el visto bueno de Negocio y del humano.
+Estado: v1 (T-003). Decisiones abiertas reunidas en la sección 10.2: DO-04 (para Negocio en T-005) y DO-12 (sincronización de la partida libre, para el humano y el Arquitecto). Dueño a partir del merge: el Arquitecto (sección 3 del pipeline); los cambios de comportamiento necesitan el visto bueno de Negocio y del humano.
 
 Fuentes: `docs/negocio/hero-realms-referencia.md` (reglas y cartas del juego físico), `docs/negocio/hero-realms-digital-vs-fisico.md` (cambios del juego digital, D1 a D11) y `docs/adr/001-stack-y-arquitectura.md` (stack y arquitectura).
 
@@ -14,7 +14,7 @@ Un clon de Hero Realms para PC, hecho en Godot y C#, para jugar con amigos en l�
 - Las 80 cartas del mercado del set base, las gemas de fuego y el mazo inicial genérico (7 Gold, Ruby, Dagger, Shortsword, 50 de vida).
 - Fila de mercado de 5 cartas.
 - El jugador que crea la partida hace de servidor y el otro se une con un código de invitación.
-- Partidas con tiempo por turno o libres (máximo 48 horas, retomables).
+- Partidas con tiempo por turno o libres (sin límite por turno, máximo 48 horas, cada uno juega cuando quiere).
 - Una IA básica para jugar contra ella y para el simulador.
 - Arte provisional dibujado por código.
 - Récords guardados en local.
@@ -32,13 +32,13 @@ Un clon de Hero Realms para PC, hecho en Godot y C#, para jugar con amigos en l�
 | RF-02 | Otro jugador puede **unirse** pegando el código de invitación. Si el código es válido y la partida tiene lugar, entra; si no, ve un mensaje de error claro. |
 | RF-03 | Cuando están los dos jugadores, la partida empieza sola. Antes de empezar, cada jugador ve el nombre del otro. |
 | RF-04 | El servidor de partida puede arrancar **sin pantalla** (`--headless`). El tipo de partida y el límite por turno se pasan como argumentos de arranque. Muestra por consola dos códigos de invitación, uno por jugador. |
-| RF-05 | **Desconexión.** Si un jugador pierde la conexión, el otro ve un aviso al momento. Mientras el desconectado no sea el jugador activo, la partida sigue: el conectado termina su turno con normalidad. Cuando le toca al desconectado: (a) en una partida **con tiempo**, su temporizador corre y al agotarse pierde el turno (RF-08); (b) en una partida **libre**, no hay tiempo que agotar. Después la partida **se pausa**: nadie puede jugar. Al jugador conectado le aparece una cuenta atrás de 30 segundos con dos botones, **Finalizar partida** y **Esperar**. Si no elige nada en los 30 segundos, cuenta como Esperar (D-23). Mientras espera, el botón **Finalizar partida** sigue visible. Los 5 minutos cuentan desde el inicio de la pausa. Resultado (D-16): si el conectado pulsa Finalizar partida, o pasan los 5 minutos en una partida con tiempo, la partida termina y gana el conectado por abandono del rival. En una partida libre, a los 5 minutos la partida se guarda y se cierra la sesión, y se puede retomar (RF-09b). |
-| RF-05b | **Reconexión durante la pausa.** Si el desconectado vuelve antes del final: en una partida con tiempo, la partida sigue con el turno del jugador conectado (el turno perdido no se recupera); en una partida libre, empieza el turno del que volvió. |
+| RF-05 | **Desconexión.** Si un jugador pierde la conexión, el otro ve un aviso al momento. Mientras el desconectado no sea el jugador activo, la partida sigue: el conectado termina su turno con normalidad. Esta regla vale **solo para partidas con tiempo**. Cuando le toca al desconectado, su temporizador corre y al agotarse pierde el turno (RF-08). Después la partida **se pausa**: nadie puede jugar. Al jugador conectado le aparece una cuenta atrás de 30 segundos con dos botones, **Finalizar partida** y **Esperar**. Si no elige nada en los 30 segundos, cuenta como Esperar (D-23). Mientras espera, el botón **Finalizar partida** sigue visible. Los 5 minutos cuentan desde el inicio de la pausa. Si el conectado pulsa Finalizar partida o pasan los 5 minutos, la partida termina y gana el conectado por abandono del rival (D-16). En una **partida libre** no hay pausa ni cuenta atrás: ver RF-09b. |
+| RF-05b | **Reconexión durante la pausa** (partida con tiempo). Si el desconectado vuelve antes del final, la partida sigue con el turno del jugador conectado; el turno perdido no se recupera. |
 | RF-06 | Un jugador puede **rendirse** en cualquier momento de la partida. Pierde y la partida termina. |
 | RF-07 | **Tipo de partida.** Al crear la partida, el anfitrión elige: **con tiempo**, con un límite por turno de 40 segundos, 1 minuto o 3 minutos; o **libre**, sin límite por turno y con una duración máxima de 48 horas desde la creación. Los dos jugadores ven el tipo de partida y, si hay límite, el tiempo que le queda al jugador activo. |
 | RF-08 | **Tiempo agotado.** En una partida con tiempo, si el jugador activo agota su tiempo, pierde el turno: se aplican la fase de descarte y la de robo como si hubiera terminado el turno, sin resolver lo pendiente. |
-| RF-09 | **Límite de 48 horas.** En una partida libre, al cumplirse 48 horas desde la creación la partida termina y gana el jugador con más vida. Con la misma vida, es empate. Si las 48 horas vencen con la partida cerrada, se aplica esta regla en cuanto el anfitrión abre la lista de partidas en curso, con la vida guardada. |
-| RF-09b | **Partida libre retomable.** El servidor del anfitrión guarda la partida libre en el PC del anfitrión después de cada jugada. Se juega cuando los dos están conectados. Si se corta, el anfitrión la retoma desde la lista de **partidas en curso** y envía al rival un código nuevo, válido solo para su asiento en esa partida. Las 48 horas cuentan desde la creación aunque el juego esté cerrado. Las partidas asíncronas con notificaciones quedan para la etapa del servidor en la nube (backlog). |
+| RF-09 | **Límite de 48 horas.** En una partida libre, al cumplirse 48 horas desde la creación la partida termina y gana el jugador con más vida. Con la misma vida, es empate. Si las 48 horas vencen con los juegos cerrados, se aplica esta regla con el último estado sincronizado en cuanto cualquiera de los dos abre la lista de partidas en curso. Los movimientos pendientes de envío después de las 48 horas no cuentan. |
+| RF-09b | **Partida libre.** No hay límite por turno, pausa ni cuenta atrás: cada jugador juega su turno cuando quiere, aunque el rival no esté conectado. Al terminar el turno, el movimiento se envía al juego del rival y los dos sincronizan el estado. Si el rival no está conectado, el movimiento queda pendiente y se envía cuando los dos coincidan conectados. La partida se guarda en el PC de cada jugador y aparece en la lista de **partidas en curso**. Las 48 horas cuentan desde la creación aunque los juegos estén cerrados. Cómo se implementa la sincronización está en DO-12. Las notificaciones de "tu rival jugó" quedan para la etapa de la nube (backlog). |
 
 ### 2.2 Preparación
 
@@ -165,13 +165,14 @@ Negocio y Tests parten de esta lista.
 | CL-11 | Un jugador intenta actuar fuera de su turno o envía una jugada inválida | El servidor la rechaza y el estado no cambia. |
 | CL-12 | Alguien reutiliza un código de invitación o inventa uno | El servidor lo rechaza. |
 | CL-13 | Se pierde la conexión con el invitado a mitad de partida | RF-05: pausa, cuenta atrás de 30 segundos, botones Finalizar partida y Esperar, fin a los 5 minutos según el tipo de partida. |
-| CL-14 | El anfitrión cierra el juego | La sesión se corta para los dos y el invitado ve un aviso. Partida con tiempo: termina sin resultado guardado (no hay servidor que lo registre). Partida libre: queda guardada en el PC del anfitrión y se puede retomar (RF-09b, D-21). |
+| CL-14 | Un jugador cierra el juego | Partida con tiempo: si es el anfitrión, la partida termina para los dos sin resultado guardado (D-25); si es el invitado, aplica RF-05. Partida libre: no pasa nada; el rival puede jugar su turno y el movimiento queda pendiente (RF-09b). |
 | CL-15 | Se compra una carta con modificador de compra activo y luego se activa otro | Vale solo el último (DR-16). |
 | CL-16 | Un campeón queda aturdido en el turno en que su dueño lo puso en juego | Va al descarte de su dueño, como cualquier aturdimiento. |
 | CL-17 | El tiempo del turno se agota con una elección pendiente | La elección se descarta y el turno termina (RF-08). |
 | CL-18 | El jugador desconectado vuelve durante la pausa | Ver RF-05b: con tiempo, juega el conectado; libre, juega el que volvió. |
 | CL-19 | Con el multiplicador en x3, se atacan 2 puntos de combate a un campeón de defensa 5 | Recibe 6 de daño y queda aturdido (DR-06). |
-| CL-20 | Las 48 horas de una partida libre vencen con el juego del anfitrión cerrado | Al abrir la lista de partidas en curso, la partida termina con la vida guardada (RF-09). |
+| CL-20 | Las 48 horas de una partida libre vencen con los juegos cerrados | Al abrir la lista de partidas en curso, la partida termina con el último estado sincronizado (RF-09). |
+| CL-21 | En una partida libre, un jugador juega su turno con el rival desconectado | El movimiento queda pendiente en su PC y se envía cuando los dos coincidan conectados (RF-09b). |
 
 ## 6. Arquitectura
 
@@ -260,18 +261,17 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | D-13 | Todo el juego en español, incluidas las cartas. | Decisión del humano. |
 | D-14 | Nombre del jugador pedido una vez y guardado en local; la nube se evalúa con la API de récords. | Decisión del humano. |
 | D-15 | El servidor sortea quién empieza. | Decisión del humano. |
-| D-16 | Si se finaliza la partida por desconexión, o pasan los 5 minutos en una partida con tiempo, gana el jugador que sigue conectado; el récord lo marca como abandono del rival. En una partida libre, a los 5 minutos la partida se guarda en lugar de terminar (RF-05). | Decisión del humano. Supuesto de la sesión: la excepción de la partida libre, para que sea retomable. |
+| D-16 | En una partida con tiempo, si se finaliza por desconexión o pasan los 5 minutos de pausa, gana el jugador que sigue conectado; el récord lo marca como abandono del rival (RF-05). La partida libre no tiene pausa ni abandono por desconexión. | Decisión del humano. |
 | D-17 | La fatiga del turno 40 y el multiplicador por mercado agotado conviven: el multiplicador también se aplica al daño de fatiga. | Decisión del humano. |
 | D-18 | Fatiga: 1 de daño por turno desde el turno 40, sin aumentar (DR-04). | Decisión del humano. |
-| D-19 | Multiplicador: x2 en el turno en que se agota el mercado, x3 desde el siguiente, y se queda en x3 (DR-05). | Decisión del humano. Supuesto de la sesión: sube por turno, no por ronda. |
-| D-20 | Partida libre: gana el que tiene más vida a las 48 horas; empate con la misma vida (RF-09). | Decisión del humano. Supuesto de la sesión: el empate. |
-| D-21 | Partida libre guardada y retomable en el MVP; asíncrona con notificaciones en la etapa de la nube (RF-09b). | Propuesta de la sesión, sin objeción del humano. |
+| D-19 | Multiplicador: x2 en el turno en que se agota el mercado, x3 desde el turno siguiente, y se queda en x3 (DR-05). | Decisión del humano. |
+| D-20 | Partida libre: gana el que tiene más vida a las 48 horas; empate con la misma vida (RF-09). | Decisión del humano. |
+| D-21 | Partida libre sin límite por turno ni pausa: cada uno juega cuando quiere, el movimiento se envía al rival al terminar el turno y los dos sincronizan el estado (RF-09b). Las notificaciones van con la nube. | Decisión del humano. La implementación está en DO-12. |
 | D-22 | Se puede jugar contra la IA básica (RF-43). | Decisión del humano. |
 | D-23 | Si la cuenta atrás de 30 segundos termina sin respuesta, cuenta como Esperar. | Decisión del humano. |
 | D-24 | Las habilidades de sacrificio siempre son manuales; las de gasto y aliado sin elección son automáticas (RF-22). | Corrección de la revisión: el sacrificio hace perder la carta. |
-| D-25 | Si el anfitrión cierra el juego en una partida con tiempo, la partida termina sin resultado guardado (CL-14). | Supuesto de la sesión: no hay servidor que registre el resultado. |
-
-**Supuestos de la sesión pendientes de confirmar por el humano:** D-16 (excepción de la partida libre), D-19 (el multiplicador sube por turno), D-20 (empate con la misma vida), D-21 (partida libre retomable), D-25 (sin resultado si se cierra el anfitrión) y el desempate de la IA en RF-42.
+| D-25 | Si el anfitrión cierra el juego en una partida con tiempo, la partida termina sin resultado guardado (CL-14). | Decisión del humano. |
+| D-26 | La IA desempata compras del mismo coste por la carta más a la izquierda de la fila (RF-42). | Decisión del humano. |
 
 ### 10.2 Decisiones abiertas
 
@@ -288,6 +288,7 @@ Resumen de operaciones. El detalle y el formato viven en `contract/` (DA-05).
 | DO-09 | ~~Nombre del jugador~~ | Resuelta: D-14. | — |
 | DO-10 | ~~Partida libre con el anfitrión como servidor~~ | Resuelta: D-21. | — |
 | DO-11 | ~~Fin de la partida libre~~ | Resuelta: D-20. | — |
+| DO-12 | Cómo se sincroniza la partida libre | Propuesta: cada juego guarda su copia del estado y ejecuta el motor; al terminar el turno envía sus movimientos y el otro los aplica. Cada jugador baraja su propio mazo en su PC (la mano y el mazo no salen de él); el mercado usa una semilla compartida. Sin nube, los movimientos solo viajan con los dos juegos abiertos. Costes: el rival no puede comprobar que los robos del otro fueron honestos (un juego modificado podría hacer trampa), y hay que detectar si las dos copias dejan de coincidir. Ventaja: en la nube basta un buzón de movimientos con avisos, que sí puede ir en Vercel. Alternativa: la partida libre también con el anfitrión como servidor, solo jugable con el anfitrión conectado. Requiere un ADR nuevo o enmendar el ADR 001 (opción C, hoy descartada). | Humano, con el Arquitecto |
 
 ## 11. Backlog (fuera del MVP)
 
@@ -297,7 +298,7 @@ En orden aproximado de prioridad:
 2. 2 contra 2 (modo Hydra: 75 de vida compartida, turno de equipo).
 3. 4 contra jefe (reglas de los mazos de jefe).
 4. IA más inteligente que la básica, para jugar y para que el simulador mida mejor el equilibrio.
-5. Servidor de partidas en la nube (ASP.NET Core en un VPS, DF-02) con partidas asíncronas y notificaciones de "tu rival jugó". Vercel no ejecuta .NET, así que no sirve para esto.
+5. Nube para la partida libre: notificaciones de "tu rival jugó" y entrega de movimientos sin coincidir conectados. Si DO-12 se resuelve con sincronización entre los juegos, basta un buzón de movimientos (puede ir en Vercel); si no, hace falta un servidor de partidas (ASP.NET Core en un VPS, DF-02), porque Vercel no ejecuta .NET.
 6. Cartas nuevas y cambios de equilibrio, medidos con el simulador.
 7. Deshacer (D10).
 8. API central de récords en Vercel y resultado firmado (DF-01, DF-03).
