@@ -29,6 +29,7 @@ Ademas:
 - Compara el cambio con el plan del agente en `docs/planes/`.
 - Comprueba los requisitos RF y criterios CA que la tarea dice cubrir.
 - Seguridad: validacion de entrada, consultas parametrizadas, secretos, errores que filtren datos internos.
+- Aislamiento (ADR 001, secciones 3.3 y 5): `backend/` sin Godot; nada de azar sin semilla ni reloj en `backend/Rules/`; ninguna regla calculada en el cliente, tampoco en el del anfitrion; `frontend/` no referencia `backend/Rules/`; mensajes como DTOs; RPC solo dentro de la implementacion de red; estado serializable (los campos nuevos se guardan y restauran); sin `MultiplayerSynchronizer` ni `MultiplayerSpawner`; la vista de cada jugador no expone la mano rival, el orden de los mazos ni la semilla; tokens de invitacion fuera de los logs.
 - Busca bugs reales leyendo el codigo, no solo si compila. Di explicitamente que la evidencia cubre (por ejemplo "solo compilacion") y que no.
 
 ## Archivos sensibles y borrados

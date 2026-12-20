@@ -29,27 +29,30 @@ Oleada N  Integracion      E2E y documentacion final
 
 | ID | Tarea | Agente | Depende de | Entregable | Estado |
 |---|---|---|---|---|---|
-| T-001 | Documento de pipeline (adaptar `01-pipeline-desarrollo.md` al proyecto) | Sesion principal | | `docs/01-pipeline-desarrollo.md` | pendiente |
-| T-002 | Documento de diseño de la solucion | Sesion principal | T-001 | `docs/02-diseno-solucion.md` | pendiente |
-| T-003 | Plan de tareas (este documento) | Sesion principal | T-002 | `docs/03-tareas.md` | pendiente |
-| T-004 | Ajustar agentes, permisos y controles de CI al stack | Sesion principal | T-002 | `.kiro/`, `scripts/ci/`, `.github/` | pendiente |
+| T-000 | Investigacion del dominio: reglas, cartas y diferencias del juego digital | Sesion principal | | `docs/negocio/hero-realms-referencia.md`, `docs/negocio/hero-realms-digital-vs-fisico.md` | en PR |
+| T-001 | Adaptar la plantilla al stack: pipeline, agentes, permisos y controles de CI | Sesion principal | T-002 | `docs/01-pipeline-desarrollo.md`, `.kiro/agents/`, `scripts/ci/`, `.gitignore` | en PR |
+| T-002 | ADR 001: stack y arquitectura (Godot 4.7.2 .NET, C#, anfitrion como servidor) | Arquitecto | T-000 | `docs/adr/001-stack-y-arquitectura.md` | en PR |
+| T-003 | Documento de diseño de la solucion | Sesion principal | T-002 | `docs/02-diseno-solucion.md` | pendiente |
+| T-004 | Plan de tareas (este documento) | Sesion principal | T-003 | `docs/03-tareas.md` | pendiente |
 
 ### Oleada 1: base
 
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
 | T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces) | Negocio | T-004 | RF y DR | `docs/negocio/` | pendiente |
-| T-006 | ADR de stack y librerias, con versiones fijadas | Arquitecto | T-004 | | `docs/adr/001-stack.md` | pendiente |
-| T-007 | Contrato v1 | Arquitecto | T-005, T-006 | | `contract/` | pendiente |
+| T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` y cerrar DA-04 | Humano y sesion principal | T-002 | | `global.json` | pendiente |
+| T-007 | Contrato v1 (cierra DA-05) | Arquitecto | T-005, T-006 | | `contract/` | pendiente |
 | T-008 | Esqueleto del backend | Backend | T-007 | | `backend/` | pendiente |
 | T-009 | Esqueleto del frontend | Frontend | T-007 | | `frontend/` | pendiente |
 | T-010 | Base de tests | Tests | T-008, T-009 | | Configuracion de tests | pendiente |
 
 ## 4. Peticiones entre agentes
 
-Ninguna por ahora.
+- @negocio (T-005): resolver la contradicción sobre el descarte forzado entre `hero-realms-referencia.md` (sección 9.5) y `hero-realms-digital-vs-fisico.md` (D3), y cerrar la sección 4 de este último (estado del MVP, D6 y D8 sin clases, daño de la fatiga). Ver `docs/reviews/T-001.md`, sugerencias 3 y 5.
 
 ## 5. Notas
+
+- T-000, T-001 y T-002 se entregan juntas en el PR de `chore/T-001-adaptar-plantilla`: por eso dependen entre sí estando en PR a la vez. T-000 no es una tarea de código y no tiene plan propio; su traza es este PR.
 
 - Frontend empieza en paralelo con Backend porque trabaja contra mocks generados desde el contrato.
 - Tests escribe desde `docs/negocio/`, sin mirar la implementacion.

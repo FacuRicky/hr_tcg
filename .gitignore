@@ -1,2 +1,18 @@
 # Salidas temporales de comandos de la sesion de Kiro. Nunca se suben.
 .tmp/
+
+# Godot
+.godot/
+/frontend/export/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Sistema
+Thumbs.db
+.DS_Store
