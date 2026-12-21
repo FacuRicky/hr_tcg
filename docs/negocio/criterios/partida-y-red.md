@@ -76,7 +76,7 @@ Los nombres exactos de botones, argumentos y mensajes de error los fijan el cont
 - Cubre: RF-08, RF-25
 - Dado S1, y Ana jugó Gold y Ruby (reserva 3 G) y no hizo nada más
 - Cuando se cumplen los 60 segundos del turno
-- Entonces Ana pierde el turno: pierde los 3 G; Gold y Ruby y las tres cartas de su mano (Profit, Tithe Priest y Fire Gem) van al descarte, que pasa de 6 a 11 cartas; Street Thug sigue en juego y preparado; Ana roba Gold, Taxation, Gold y Dagger, el mazo queda vacío, baraja el descarte de 11 cartas y roba 1 más; empieza el turno 10 de Bruno.
+- Entonces Ana pierde el turno: pierde los 3 G; Gold y Ruby y las tres cartas de su mano (Profit, Tithe Priest y Fire Gem) van al descarte, que pasa de 6 a 11 cartas; Street Thug sigue en juego y preparado; Ana roba Gold, Taxation, Gold y Dagger, el mazo queda vacío, baraja el descarte de 11 cartas y roba 1 más; empieza el turno 10 de Bruno. **Propuesta P-17:** aunque Ana no puede terminar el turno con cartas en la mano (H-2), el tiempo agotado no es terminar el turno y las cartas de la mano van al descarte.
 
 ### CA-011 Tiempo agotado con una elección pendiente
 
@@ -163,10 +163,10 @@ Línea de tiempo común: S1, partida con tiempo de 1 minuto. En el segundo 10 de
 
 ### CA-022 Rendirse en el turno del rival
 
-- Cubre: RF-06
+- Cubre: RF-06, H-1
 - Dado S1, durante el turno de Ana
 - Cuando Bruno pulsa rendirse y lo confirma
-- Entonces la partida termina al momento, aunque no es su turno, y Ana gana con motivo "rendición".
+- Entonces la partida termina al momento, aunque no es su turno, y Ana gana con motivo "rendición". **Propuesta P-18:** con los turnos estrictos (H-1), rendirse no cuenta como jugada del juego y sigue permitido fuera del turno propio.
 
 ## Jugadas rechazadas
 

@@ -1,6 +1,6 @@
 # Criterios: registro del turno, repetición y deshacer
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S7 salvo que se indique otra. En S7, Ana tiene en la mano Fire Gem, Gold, Command, Shortsword y Gold; 40 de vida; mazo Ruby, Gold, Dagger. Bruno tiene 35 de vida y Wolf Shaman (def 4) en juego, sin guardias. Gemas: 12. Mercado: FILA-A.
+Estado: v2 (T-005; R1, CA-511 y CA-514 corregidos por H-2: hay que jugar toda la mano antes de terminar el turno). Datos: `00-datos-de-ejemplo.md`, situación S7 salvo que se indique otra. En S7, Ana tiene en la mano Fire Gem, Gold, Command, Shortsword y Gold; 40 de vida; mazo Ruby, Gold, Dagger. Bruno tiene 35 de vida y Wolf Shaman (def 4) en juego, sin guardias. Gemas: 12. Mercado: FILA-A.
 
 ## Deshacer
 
@@ -77,7 +77,7 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S7 salvo que se 
 ### CA-511 Terminar el turno no se deshace
 
 - Cubre: DR-52, DR-53
-- Dado S7, y Ana jugó Gold y terminó su turno
+- Dado S7, y Ana jugó toda su mano, también el Ruby que robó con Command (H-2, CA-136), y terminó su turno
 - Cuando, durante el turno de Bruno o al comenzar su siguiente turno, Ana quiere deshacer
 - Entonces deshacer no está disponible: no se puede deshacer nada de un turno anterior.
 
@@ -97,14 +97,14 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S7 salvo que se 
 
 ## Registro y repetición
 
-Secuencia común R1, sobre S7: Ana juega Gold, Gold, Shortsword y Fire Gem; sacrifica Fire Gem; ataca a Wolf Shaman con 2 y con 2 (aturdido); ataca a Bruno con 1 (Bruno queda con 34); termina el turno.
+Secuencia común R1, sobre S7 (juega toda la mano, H-2): Ana juega Gold, Gold, Shortsword y Fire Gem (4 G, 2 C); sacrifica Fire Gem (5 C); ataca a Wolf Shaman con 2 y con 2 (aturdido; le queda 1 C); ataca a Bruno con 1 (Bruno queda con 34); juega Command (6 G, 3 C, vida 40 → 44, roba Ruby); juega Ruby (8 G); ataca a Bruno con 3 (34 → 31); termina el turno con 8 G sin gastar, confirmando el aviso (CA-125).
 
 ### CA-514 Registro exacto del turno
 
 - Cubre: RF-27
 - Dado la secuencia R1
 - Cuando Ana y Bruno miran el registro
-- Entonces los dos ven, en este orden: Ana juega Gold (+1 G), Gold (+1 G), Shortsword (+2 C), Fire Gem (+2 G); sacrifica Fire Gem (+3 C, vuelve a la pila); ataca a Wolf Shaman (2 de daño); ataca a Wolf Shaman (2 de daño, aturdido, va al descarte de Bruno); ataca a Bruno (1 de daño, 35 → 34); termina el turno.
+- Entonces los dos ven, en este orden: Ana juega Gold (+1 G), Gold (+1 G), Shortsword (+2 C), Fire Gem (+2 G); sacrifica Fire Gem (+3 C, vuelve a la pila); ataca a Wolf Shaman (2 de daño); ataca a Wolf Shaman (2 de daño, aturdido, va al descarte de Bruno); ataca a Bruno (1 de daño, 35 → 34); juega Command (+2 G, +3 C, +4 V: 40 → 44, roba 1); juega Ruby (+2 G); ataca a Bruno (3 de daño, 34 → 31); termina el turno. Bruno ve "roba 1" sin saber qué carta robó Ana hasta que la juega (DR-41).
 
 ### CA-515 Descartes y vida en el registro
 

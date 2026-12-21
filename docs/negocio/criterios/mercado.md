@@ -58,7 +58,7 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 ### CA-308 El modificador caduca al final del turno
 
 - Cubre: DR-16, DR-20
-- Dado S3, y Ana jugó Bribe sin comprar ninguna acción
+- Dado S3, y Ana jugó toda su mano (H-2), en este orden: Gold, Gold, Ruby, Deception (roba el Gold de arriba del mazo), ese Gold y Bribe al final, así que el último modificador activado es el de Bribe; no compró nada
 - Cuando termina el turno y en su siguiente turno compra Spark
 - Entonces **Propuesta P-07:** Spark va al descarte; el modificador de Bribe se perdió al terminar el turno anterior.
 

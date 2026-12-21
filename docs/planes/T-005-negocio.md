@@ -54,6 +54,24 @@ Se listan en el informe final y en `huecos-de-reglas.md` (propuestas P-01 en ade
 - `deshacer-y-registro.md`, CA-516: enlace a la petición 4 de `trazabilidad.md`.
 - `trazabilidad.md`: CL-04 solo con CA-133; §5 agrega CA-011, CA-131, CA-211 y CA-306.
 
+## Correcciones por las aclaraciones del humano (H-1 a H-7)
+
+El humano aclaró las reglas del turno (H-1 a H-6 son decisiones suyas; H-7 es un supuesto de la sesión, pendiente de confirmar). Están registradas en `criterios/huecos-de-reglas.md`, sección 0. No toco `docs/02-diseno-solucion.md`: los cambios van como peticiones 7 a 12 en `criterios/trazabilidad.md`, sección 6.
+
+Cambios:
+
+- `criterios/turno-y-habilidades.md`: CA-125 con la mano entera jugada (7 G y 4 C) y el sacrificio de Fire Gem en el aviso; "Cubre" con H-N en CA-107, CA-109 a CA-112 y CA-117; criterios nuevos CA-134 a CA-143 (turnos estrictos, no terminar con cartas en la mano, cartas robadas, "Jugar todas", marca "orden importa", gasto en cualquier momento, terminar con un sacrificio sin usar, mano visible en el turno del rival).
+- `criterios/huecos-de-reglas.md`: sección 0 con H-1 a H-7; P-01 aceptada en parte por H-3; P-02 limitada a aliados simultáneos; P-03 reescrita para efectos con elección (la versión anterior contradecía H-7); P-04 sin "habilidades automáticas"; propuestas nuevas P-15 (orden de la IA), P-16 ("Jugar todas" con robos y elecciones), P-17 (tiempo agotado con cartas en la mano) y P-18 (rendirse con turnos estrictos). CA-803 y CA-804 reescritos (el gasto ya no es automático; el aliado con elección pregunta en el momento); CA-814 nuevo. Ninguna propuesta queda retirada.
+- `criterios/deshacer-y-registro.md`: la secuencia R1 juega toda la mano (Command y el Ruby robado); CA-511 y CA-514 recalculados (Bruno 35 → 31).
+- `criterios/mercado.md`: CA-308 juega toda la mano con Bribe al final.
+- `criterios/ia.md`: nota sobre H-4 y H-5; CA-606 aclara que no sacrifica Influence aunque tenga la marca; CA-615 nuevo (gasto en cuanto juega el campeón, P-15).
+- `criterios/partida-y-red.md`: CA-010 con P-17; CA-022 con H-1 y P-18.
+- `criterios/00-datos-de-ejemplo.md`: convenciones del orden de la mano y de la marca; nota en S1; variante S9-G.
+- `criterios/trazabilidad.md`: tabla 1.1 de H-1 a H-7, filas actualizadas y peticiones 7 a 12.
+- `cartas-orden-importa.md` (nuevo): cartas con la marca, decididas y propuestas. `nombres-de-cartas.md` y `hero-realms-digital-vs-fisico.md` (sección 4) remiten a él.
+
+Comprobación: revisé todos los archivos de criterios buscando gastos automáticos y turnos terminados con cartas en la mano. Los encontrados son CA-125, CA-308, CA-511, CA-514 (R1) y CA-803; los demás ya jugaban la mano entera o no terminaban el turno. Verificación por lectura; markdownlint lo corre la sesión principal.
+
 ## Vuelta atrás
 
 `git revert` del merge. Solo documentación; ningún código depende todavía de estos archivos.

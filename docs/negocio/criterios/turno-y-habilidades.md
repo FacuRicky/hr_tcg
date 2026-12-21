@@ -1,6 +1,8 @@
 # Criterios: preparación, turno y habilidades
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v2 (T-005, corregido con las aclaraciones H-1 a H-7 del humano). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`). Las aclaraciones H-1 a H-7 están en `huecos-de-reglas.md`, sección 0; H-7 sigue pendiente de confirmar.
+
+Resumen de H-1 a H-7: solo actúa el jugador activo; hay que jugar toda la mano antes de terminar el turno; los efectos de arriba de cada carta se aplican solos al jugarla; el gasto y el sacrificio (acciones accionables) son siempre manuales y opcionales; los aliados se aplican solos (H-7); la mano siguiente se roba al terminar el turno propio.
 
 ## Preparación
 
@@ -50,7 +52,7 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 
 ### CA-107 Jugar acciones y objetos
 
-- Cubre: DR-10
+- Cubre: DR-10, H-3
 - Dado S1
 - Cuando Ana juega Ruby
 - Entonces no paga nada, gana 2 G al momento y Ruby queda en su zona de juego hasta el final del turno.
@@ -64,21 +66,21 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 
 ### CA-109 El gasto se usa una vez y gasta al campeón
 
-- Cubre: DR-11, RF-23
+- Cubre: DR-11, RF-23, H-4
 - Dado S1
-- Cuando Ana activa el gasto de Street Thug y elige +2 C
+- Cuando Ana activa a mano el gasto de Street Thug y elige +2 C
 - Entonces la reserva gana 2 C, Street Thug queda gastado y su gasto ya no se ofrece como jugada en este turno.
 
 ### CA-110 Preparar permite usar el gasto otra vez
 
-- Cubre: DR-11
+- Cubre: DR-11, H-4, H-7
 - Dado S5-RT, y Ana usó el gasto de Tithe Priest eligiendo +1 G (Tithe Priest gastado)
 - Cuando juega Rally the Troops (su aliado se cumple con Tithe Priest, que es Imperial)
-- Entonces gana 5 C y 5 V (su vida pasa de 47 a 50, no a 52, por el tope de DR-02), el aliado prepara a Tithe Priest (único campeón propio: se elige solo) y Ana puede volver a usar su gasto.
+- Entonces gana 5 C y 5 V (su vida pasa de 47 a 50, no a 52, por el tope de DR-02), el aliado se aplica solo y prepara a Tithe Priest (único campeón propio: se elige solo) y Ana puede volver a usar su gasto a mano en este mismo turno.
 
 ### CA-111 Preparar un campeón que no usó su gasto
 
-- Cubre: CL-10, DR-11
+- Cubre: CL-10, DR-11, H-4
 - Dado S5-RT, y Ana todavía no usó el gasto de Tithe Priest
 - Cuando juega Rally the Troops
 - Entonces Tithe Priest sigue preparado, el efecto de preparar no tiene consecuencia y Ana puede usar el gasto una sola vez.
@@ -87,10 +89,10 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 
 ### CA-112 Aliado automático
 
-- Cubre: RF-22, DR-12
+- Cubre: RF-22, DR-12, H-7
 - Dado S1 (Street Thug, del Guild, está en juego)
 - Cuando Ana juega Profit
-- Entonces gana 2 G y, sin pulsar nada más, gana 4 C del aliado de Profit.
+- Entonces gana 2 G y, sin pulsar nada más, gana 4 C del aliado de Profit. El gasto de Street Thug no se usa solo: sigue disponible (H-4). Depende de H-7, pendiente de confirmar.
 
 ### CA-113 Aliado con un campeón gastado
 
@@ -124,7 +126,7 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 
 ### CA-117 El sacrificio es manual
 
-- Cubre: RF-22, DR-13, D-24
+- Cubre: RF-22, DR-13, D-24, H-4
 - Dado S1
 - Cuando Ana juega Fire Gem
 - Entonces gana 2 G y la gema queda en juego; el sacrificio no se aplica solo, aparece como jugada disponible.
@@ -184,10 +186,10 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 
 ### CA-125 Avisos antes de terminar
 
-- Cubre: RF-24, D-05 (D9)
-- Dado S1, y Ana jugó Gold, Ruby, Profit y Tithe Priest (reserva 5 G y 4 C) sin usar ningún gasto
+- Cubre: RF-24, D-05 (D9), H-4
+- Dado S1, y Ana jugó toda su mano (Gold, Ruby, Profit, Tithe Priest y Fire Gem: reserva 7 G y 4 C) sin usar ninguna acción accionable
 - Cuando pulsa terminar turno
-- Entonces el juego le avisa de que le quedan los gastos de Street Thug y Tithe Priest sin usar, 4 C sin gastar y cartas que puede comprar, y le pide confirmación. Si cancela, sigue en su turno sin cambios; si confirma, el turno termina.
+- Entonces el juego le avisa de que le quedan sin usar los gastos de Street Thug y Tithe Priest y el sacrificio de Fire Gem, 4 C sin gastar y cartas que puede comprar, y le pide confirmación. Si cancela, sigue en su turno sin cambios; si confirma, el turno termina.
 
 ### CA-126 Sin avisos cuando no queda nada
 
@@ -246,3 +248,79 @@ Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Pr
 - Dado S4-V (Bruno empieza el turno 16 con la mano vacía y 2 descartes pendientes)
 - Cuando empieza el turno 16
 - Entonces no pasa nada: los descartes pendientes se anulan y Bruno sigue con su turno.
+
+## Turnos estrictos y jugar toda la mano
+
+### CA-134 Solo actúa el jugador activo
+
+- Cubre: H-1, CL-11, RF-26
+- Dado S1, durante el turno 9 de Ana
+- Cuando Bruno mira sus jugadas disponibles
+- Entonces no tiene ninguna jugada del juego: no puede jugar cartas, usar habilidades, comprar, atacar, deshacer ni terminar el turno, y ningún efecto le pide elegir durante el turno de Ana (el descarte forzado espera a su turno: CA-131). Si envía una jugada, el servidor la rechaza (CA-023). **Propuesta P-18:** rendirse sigue disponible (CA-022).
+
+### CA-135 No se puede terminar el turno con cartas en la mano
+
+- Cubre: H-2, RF-24
+- Dado S1, y Ana jugó Gold, Ruby y Profit (reserva 5 G y 4 C); le quedan Tithe Priest y Fire Gem en la mano
+- Cuando intenta terminar el turno
+- Entonces el botón de terminar turno no está disponible y, si envía la jugada, el servidor la rechaza y el estado no cambia. Cuando juega Tithe Priest y Fire Gem (reserva 7 G y 4 C), terminar turno vuelve a estar disponible, con los avisos de CA-125. **Propuesta P-17:** el tiempo agotado no es terminar el turno; ahí las cartas de la mano van al descarte (CA-010).
+
+### CA-136 Las cartas robadas durante el turno también se juegan
+
+- Cubre: H-2, H-3
+- Dado S7
+- Cuando Ana juega Fire Gem (2 G), Gold (3 G), Command (5 G, 3 C, vida 40 → 44, roba Ruby), Shortsword (5 C) y Gold (6 G)
+- Entonces le queda Ruby en la mano y no puede terminar el turno. Cuando juega Ruby, la reserva es 8 G y 5 C, la mano queda vacía y terminar turno está disponible.
+
+### CA-137 Botón "Jugar todas"
+
+- Cubre: H-2, H-5
+- Dado S0, turno 1 de Ana, con la mano Gold, Gold, Ruby (ninguna con la marca "orden importa")
+- Cuando Ana pulsa "Jugar todas"
+- Entonces se juegan Gold, Gold y Ruby en ese orden, el de la mano: reserva 4 G y mano vacía. El registro muestra las tres jugadas por separado, en ese orden, y Ana puede deshacerlas de a una (RF-28).
+
+### CA-138 "Jugar todas" deshabilitado por una carta con la marca
+
+- Cubre: H-5
+- Dado S1 (mano Gold, Ruby, Profit, Tithe Priest, Fire Gem). Fire Gem lleva la marca "orden importa" por tener sacrificio (decisión del humano); las otras cuatro no (`../cartas-orden-importa.md`)
+- Cuando Ana mira su mano
+- Entonces el botón "Jugar todas" está deshabilitado y Fire Gem aparece resaltada; las otras cuatro no. Ana no ve la marca en ningún lado, solo el resaltado. Puede jugar a mano cualquiera de las cinco, en el orden que quiera. Si juega primero Gold, el botón sigue deshabilitado, porque Fire Gem sigue en la mano.
+
+### CA-139 "Jugar todas" se rehabilita
+
+- Cubre: H-5, H-2, H-4, H-7
+- Dado CA-138
+- Cuando Ana juega Fire Gem a mano (2 G) y después pulsa "Jugar todas", que ya está habilitado
+- Entonces se juegan Gold (3 G), Ruby (5 G), Profit (7 G; su aliado da 4 C con Street Thug) y Tithe Priest (entra preparado), en ese orden. Reserva: 7 G y 4 C. El botón no usa los gastos de Street Thug ni de Tithe Priest ni el sacrificio de Fire Gem: los tres siguen disponibles.
+
+### CA-140 "Jugar todas" con elecciones de una sola opción
+
+- Cubre: H-2, H-3, RF-23, D-05 (D7)
+- Dado S4 (mano Spark, Elven Curse, Gold, Gold, Gold; ninguna con la marca)
+- Cuando Ana pulsa "Jugar todas"
+- Entonces se juega Spark (3 C; el rival elegido es Bruno, solo), Elven Curse (6 C; Bruno, solo; se aplican los aliados de Spark, 2 C, y de Elven Curse, 3 C) y los tres Gold, sin que el botón se detenga. Reserva: 3 G y 14 C, como en CA-114. Bruno queda con 2 descartes pendientes. Si una elección tuviera más de una opción, el botón espera a que Ana elija (**Propuesta P-16**, CA-814).
+
+## Acciones accionables (gasto y sacrificio)
+
+### CA-141 El gasto es opcional y se usa en cualquier momento del turno
+
+- Cubre: H-4, DR-11, RF-20
+- Dado S1, y Ana jugó toda su mano (7 G y 4 C) sin usar ningún gasto
+- Cuando compra Rayla (4 G; quedan 3 G y Orc Grunt pasa a la posición 5), ataca a Bruno con 4 C (41 → 37) y después usa el gasto de Tithe Priest eligiendo +1 V por cada campeón suyo en juego y el de Street Thug eligiendo +2 C
+- Entonces Tithe Priest le da 2 V (Street Thug y Tithe Priest; Rayla está en el descarte y no cuenta): vida 38 → 40. Street Thug le da 2 C, que puede usar para atacar a Bruno (37 → 35). Ningún gasto se aplicó solo al jugar las cartas, y los dos se pudieron usar después de comprar y de atacar.
+
+### CA-142 Terminar el turno con una acción accionable sin usar
+
+- Cubre: H-4, RF-24, DR-13, DR-20
+- Dado S1, y Ana jugó toda su mano (7 G y 4 C), usó el gasto de Street Thug (+2 C: 6 C) y el de Tithe Priest (+2 V: vida 40), compró Rayla (4) y Bribe (3) y atacó a Bruno con 6 C (41 → 35), sin sacrificar Fire Gem
+- Cuando pulsa terminar turno
+- Entonces el juego le avisa solo de que le queda el sacrificio de Fire Gem sin usar (0 G, 0 C y nada comprable) y le pide confirmación. Si confirma, el turno termina: Fire Gem va al descarte como cualquier objeto (DR-20) sin dar sus 3 C, la pila de gemas sigue en 12 y el descarte de Ana queda con 12 cartas (6 + Rayla + Bribe + Gold, Ruby, Profit y Fire Gem).
+
+## Mano entre turnos
+
+### CA-143 La mano siguiente se ve durante el turno del rival
+
+- Cubre: H-6, RF-25, DR-40, DR-41
+- Dado S0, al terminar el turno 1 de Ana (CA-128: roba Gold, Dagger, Gold, Gold y Shortsword)
+- Cuando se juega el turno 2 de Bruno
+- Entonces Ana ve en su mano esas 5 cartas durante todo el turno de Bruno, pero no puede jugarlas (H-1). Bruno solo ve que Ana tiene 5 cartas en la mano y 2 en el mazo. Al comenzar el turno 3, Ana juega con esa misma mano (3 G y 3 C, como en S0).

@@ -1,17 +1,31 @@
 # Huecos de reglas: propuestas y criterios
 
-Estado: v1 (T-005). **Todo lo de este archivo es propuesta de Negocio y necesita la confirmación del humano.** No son hechos del juego físico ni del digital: son respuestas razonables a huecos que el diseño (`docs/02-diseno-solucion.md`) no cierra. Si el humano las aprueba, el Arquitecto las pasa al diseño como DR (peticiones en `trazabilidad.md`, sección 6).
+Estado: v2 (T-005, corregido con las aclaraciones H-1 a H-7 del humano). **Las propuestas P-01 a P-18 son de Negocio y necesitan la confirmación del humano.** No son hechos del juego físico ni del digital: son respuestas razonables a huecos que el diseño (`docs/02-diseno-solucion.md`) no cierra. Si el humano las aprueba, el Arquitecto las pasa al diseño como DR (peticiones en `trazabilidad.md`, sección 6). La sección 0 no es propuesta: son decisiones del humano, salvo H-7.
 
 Datos: `00-datos-de-ejemplo.md`.
+
+## 0. Aclaraciones del humano sobre el turno (H-1 a H-7)
+
+Corrigen el diseño actual. Hasta que el Arquitecto las pase al diseño (peticiones 7 a 12 de `trazabilidad.md`), los criterios las citan como H-N en "Cubre".
+
+| ID | Aclaración | Estado |
+|---|---|---|
+| H-1 | Turnos estrictos: solo actúa el jugador activo; el rival no puede interrumpir. El descarte forzado se resuelve al comienzo del turno propio (RF-26, sin cambios). | Decisión del humano |
+| H-2 | Se juegan todas las cartas de la mano: no se puede terminar el turno con cartas en la mano. Se juegan de a una en el orden que quiera el jugador, o con el botón "Jugar todas", que las juega en el orden de la mano. | Decisión del humano |
+| H-3 | Los efectos de arriba de cada carta (oro, combate, vida, robar, etc.) se aplican solos al jugarla, en el orden escrito de arriba abajo. Si un efecto pide elegir (objetivo, "o", "puedes"), el jugador elige en ese momento. | Decisión del humano |
+| H-4 | Acción accionable: el gasto de los campeones y el sacrificio. Opcional y manual; se usa en cualquier momento del turno propio o no se usa. "Preparar" un campeón vuelve a habilitar su gasto en el mismo turno. Antes de terminar el turno el juego avisa si quedan acciones accionables sin usar, y el jugador puede terminar igual. **Corrige RF-22:** el gasto sin elección ya no es automático. | Decisión del humano |
+| H-5 | Marca oculta "orden importa" en los datos de la carta. Mientras haya en la mano alguna carta con la marca, "Jugar todas" está deshabilitado y esas cartas se resaltan. Sin ninguna en la mano, el botón vuelve a funcionar. Llevan la marca las cartas con sacrificio; el resto se propone en `../cartas-orden-importa.md`. | Decisión del humano; la lista ampliada es propuesta |
+| H-6 | La mano siguiente se roba al terminar el turno propio y el jugador la ve durante el turno del rival; el rival solo ve cuántas cartas tiene. | Decisión del humano |
+| H-7 | Los aliados se aplican solos en cuanto hay en juego otra carta de la misma facción; si piden elegir, se pregunta en ese momento. | **Supuesto de la sesión, pendiente de confirmar** |
 
 ## 1. Propuestas
 
 | ID | Hueco | Propuesta | Alternativa descartada | Motivo |
 |---|---|---|---|---|
-| P-01 | Orden de los efectos de una carta | Los efectos de una habilidad se resuelven en el orden del texto, cada uno completo antes del siguiente. Una elección se pide al llegar a su efecto. | Resolver primero todo lo automático y después las elecciones | Es el orden en que se lee la carta y es determinista. |
-| P-02 | Varias habilidades automáticas a la vez | Después de cada acción, las habilidades automáticas habilitadas se resuelven de a una, por orden de entrada en juego de su carta (la más antigua primero). En una misma carta, el gasto antes que el aliado. Se repite hasta que no quede ninguna. | Que el jugador elija el orden | Sin clics extra (D4) y determinista. El orden solo cambia el resultado cuando hay robos (barajado). |
-| P-03 | Habilidad con una parte que pide elección | La habilidad entera es manual: no se aplica sola ninguna parte. Al activarla se resuelve en orden (P-01). Si la elección tiene una sola opción obligatoria, se confirma sola (D7). Una habilidad "aturde a un campeón objetivo" sin objetivos válidos no se ofrece. | Aplicar sola la parte sin elección y pedir el resto | Evita que una habilidad quede a medias y es más fácil de mostrar. |
-| P-04 | Comienzo del turno (resuelve DO-04) | En este orden: 1) sube el contador de turno y, si corresponde, el multiplicador pasa a x3; 2) fatiga; 3) comprobación de derrota; 4) si hay descartes pendientes, el jugador elige qué descartar viendo su mano completa, antes de cualquier otra acción; 5) fase principal y habilidades automáticas. El temporizador del turno corre desde el paso 4. | Descartar antes de la fatiga; o elegir el descarte sin ver la mano | La fatiga puede terminar la partida y entonces no tiene sentido pedir el descarte. Ver la mano es lo que hace el juego digital (D3) y lo que tiene sentido para elegir. |
+| P-01 | Orden de los efectos de una carta | **Aceptada en parte por H-3** para los efectos de arriba de la carta. Sigue como propuesta para el resto: los efectos de un gasto, un aliado o un sacrificio también se resuelven en el orden del texto, cada uno completo antes del siguiente, y una elección se pide al llegar a su efecto. | Resolver primero todo lo automático y después las elecciones | Es el orden en que se lee la carta, es determinista y es la misma regla que H-3. |
+| P-02 | Varios aliados que se habilitan a la vez (con H-7) | Primero se resuelven los efectos de arriba de la carta jugada (H-3). Después, los aliados habilitados se resuelven solos de a uno, por orden de entrada en juego de su carta (la más antigua primero). Si uno pide elegir, se pregunta antes de pasar al siguiente. Se repite hasta que no quede ninguno. Ya no incluye gastos, que son manuales (H-4). | Que el jugador elija el orden | Sin clics extra y determinista. El orden solo cambia el resultado cuando hay robos (barajado) o efectos que cuentan cartas en juego. |
+| P-03 | Efecto con elección (de arriba, de aliado o de una acción accionable) | La elección se pide en el momento en que se llega al efecto (H-3, H-7); al activar un gasto con "o", se pide al activarlo. Mientras está pendiente, el jugador solo puede resolverla o rendirse. Si tiene una sola opción obligatoria, se confirma sola (D7). Si no hay ninguna opción válida, el efecto se salta sin preguntar (DR-15). Un efecto "puedes" se puede rechazar. **Reemplaza** la versión anterior ("la habilidad entera espera y es manual"), que contradecía H-7. | Dejar la elección pendiente y seguir jugando | Evita estados a medias y mantiene el orden de H-3. |
+| P-04 | Comienzo del turno (resuelve DO-04) | En este orden: 1) sube el contador de turno y, si corresponde, el multiplicador pasa a x3; 2) fatiga; 3) comprobación de derrota; 4) si hay descartes pendientes, el jugador elige qué descartar viendo su mano completa (la que ya veía durante el turno del rival, H-6), antes de cualquier otra acción; 5) fase principal. El temporizador del turno corre desde el paso 4. | Descartar antes de la fatiga; o elegir el descarte sin ver la mano | La fatiga puede terminar la partida y entonces no tiene sentido pedir el descarte. Ver la mano es lo que hace el juego digital (D3) y lo que tiene sentido para elegir. |
 | P-05 | Turno perdido por tiempo o desconexión | Cuenta como un turno: suma para el turno 40, recibe fatiga al empezar y cuenta para el paso de x2 a x3. | No contarlo | El contador es de la partida (DR-04) y no depende de lo que haga el jugador. |
 | P-06 | Descartes y elecciones pendientes cuando se agota el tiempo | Se anulan: en la fase de descarte toda la mano va al descarte igual, así que los descartes no pasan al turno siguiente. Una elección pendiente se descarta sin efecto, pero lo ya pagado para activarla no se devuelve: un campeón cuyo gasto se activó queda gastado hasta que la fase de descarte lo prepara (DR-20). | Descartar al azar o arrastrarlos | Con la mano entera en el descarte el resultado es el mismo y no hace falta azar. |
 | P-07 | Modificador de compra (DR-16 y Bribe) | Caduca al final del turno. Se consume en la primera compra a la que se aplica. Si el último activado no se aplica a la carta comprada (Bribe y un campeón), la carta va al descarte y el modificador sigue activo para la próxima acción; el anterior no revive. La gema de fuego es una "carta" para Deception y Rasmus y no es una acción para Bribe. | Que el modificador anterior vuelva a valer | DR-16 dice "vale solo el último activado"; revivir el anterior sería combinarlos, que es lo que D5 evita. |
@@ -22,6 +36,10 @@ Datos: `00-datos-de-ejemplo.md`.
 | P-12 | IA: "no usa sacrificios" frente a "acepta los opcionales" | "No usa sacrificios" se refiere a las habilidades de sacrificio de sus cartas. Los efectos opcionales "puedes sacrificar una carta" (Death Touch, The Rot y otros) los acepta con la primera carta válida. | Rechazar todo sacrificio | RF-42 se contradice en ese caso; la propuesta respeta las dos frases en lo que dicen literalmente. |
 | P-13 | Tiempo del turno al terminar la pausa | El turno del jugador conectado empieza con su límite completo cuando termina la pausa. | Descontar el tiempo de la pausa | Durante la pausa nadie puede jugar. |
 | P-14 | Movimiento pendiente al vencer las 48 horas | No cuenta ningún turno que no se haya entregado al otro juego antes del límite. Los dos juegos calculan el resultado con el último estado que tienen los dos. | Contar el turno jugado antes del límite aunque se entregue después | Así los dos juegos llegan al mismo resultado sin depender de relojes ni de quién abre primero. Coste: un jugador puede perder un turno jugado si el rival no se conecta. |
+| P-15 | Orden de las jugadas de la IA (RF-42 con H-4) | La IA juega las cartas en el orden de su mano, sin tener en cuenta la marca "orden importa". Después de cada carta jugada, usa el gasto de cada campeón propio preparado, por orden de entrada en juego. Las cartas robadas se agregan al final de la mano. Después compra y ataca (CA-607, CA-609). | Jugar toda la mano y usar los gastos al final | Así un "prepara un campeón" jugado después de un gasto no se desperdicia y la IA sigue siendo determinista. |
+| P-16 | "Jugar todas" con robos y elecciones | Juega las cartas de la mano en su orden. Si un efecto pide elegir entre más de una opción, el botón espera a que el jugador elija y después sigue. Una carta robada mientras tanto se agrega al final de la mano y también se juega; si tiene la marca "orden importa", el botón se detiene ahí y la resalta. | Jugar solo las cartas que había al pulsar | Cumple "se juegan todas" (H-2) sin saltarse la marca (H-5). |
+| P-17 | Tiempo agotado con cartas en la mano (H-2 y RF-08) | Agotar el tiempo no es terminar el turno: se aplican la fase de descarte y la de robo y las cartas que quedan en la mano van al descarte, como dice RF-08. | Jugar solas las cartas de la mano antes del descarte | RF-08 dice "sin resolver lo pendiente" y no hace falta azar ni elecciones. |
+| P-18 | Rendirse con turnos estrictos (H-1 y RF-06) | Rendirse no es una jugada del juego: se puede en cualquier momento, también en el turno del rival (RF-06, CA-022). | Solo en el turno propio | RF-06 dice "en cualquier momento" y no cambia el estado del turno del rival. |
 
 ## 2. Descarte forzado (DO-04)
 
@@ -33,31 +51,31 @@ Datos: `00-datos-de-ejemplo.md`.
 
 ### CA-801 Orden de los efectos de una carta
 
-- Cubre: P-01, RF-23, DR-34
+- Cubre: H-3 (P-01 aceptada en esta parte), RF-23, DR-34
 - Dado S2-FB
 - Cuando Ana juega Fire Bomb
 - Entonces primero gana 8 C, después elige el campeón a aturdir (Orc Grunt o Man-at-Arms) y, cuando lo elige, roba el Gold de arriba de su mazo. No roba antes de elegir.
 
-### CA-802 Varias habilidades automáticas, por orden de entrada en juego
+### CA-802 Varios aliados a la vez, por orden de entrada en juego
 
-- Cubre: P-02, RF-22, DR-12
+- Cubre: P-02, H-7, RF-22, DR-12
 - Dado S4 con un Orc Grunt de Ana en juego que entró antes este turno y ya usó su gasto
 - Cuando Ana juega Spark
 - Entonces se resuelve Spark (3 C y 1 descarte pendiente para Bruno) y después, solas y en este orden: el aliado de Orc Grunt (roba la carta de arriba de su mazo), porque Orc Grunt entró antes, y el aliado de Spark (2 C).
 
-### CA-803 En la misma carta, el gasto antes que el aliado
+### CA-803 Al entrar un campeón se aplican los aliados, no su gasto
 
-- Cubre: P-02, RF-22
+- Cubre: P-02, H-4, H-7, RF-22
 - Dado S4 con Orc Grunt en la mano de Ana en lugar de un Gold, y Ana ya jugó Spark (3 C, sin aliado todavía)
 - Cuando Ana juega Orc Grunt
-- Entonces se resuelven solos y en este orden: el aliado de Spark (2 C), que entró antes; el gasto de Orc Grunt (2 C, queda gastado); y el aliado de Orc Grunt (roba 1). Reserva: 7 C.
+- Entonces Orc Grunt entra preparado y se resuelven solos, en este orden: el aliado de Spark (2 C), que entró antes, y el aliado de Orc Grunt (roba 1). El gasto de Orc Grunt no se aplica solo: reserva 5 C y el gasto queda disponible. Si Ana lo usa, la reserva pasa a 7 C y Orc Grunt queda gastado.
 
-### CA-804 Una habilidad con elección espera entera
+### CA-804 El aliado con elección pregunta en el momento
 
-- Cubre: P-03, RF-22, RF-23, DR-34
+- Cubre: P-03, H-3, H-7, RF-22, RF-23, DR-34
 - Dado S2-UG, con Street Thug de Ana en juego y Death Threat en su mano
 - Cuando Ana juega Death Threat
-- Entonces gana 1 C y roba 1 (habilidad principal, sin elección); el aliado (aturdir a un campeón objetivo) no se aplica solo y aparece como habilidad disponible. Al activarlo, Orc Grunt es el único objetivo válido: se elige solo y queda aturdido.
+- Entonces primero se aplican los efectos de arriba, en orden: +1 C y roba el Gold de arriba de su mazo. Después se habilita el aliado (Street Thug es del Guild) y se pide el objetivo en ese momento, sin dejarlo como habilidad disponible para más tarde. Orc Grunt es el único objetivo válido (Wolf Shaman está protegido por el guardia): se elige solo (D7) y queda aturdido. Si Bruno no tuviera campeones, el aliado se saltaría sin preguntar (DR-15, CA-123).
 
 ### CA-805 El turno perdido cuenta
 
@@ -121,3 +139,10 @@ Datos: `00-datos-de-ejemplo.md`.
 - Dado CA-807, pero Bruno llega al turno 40 con 1 de vida
 - Cuando la fatiga le hace 1 de daño
 - Entonces Bruno pierde al instante y no se le piden los descartes pendientes.
+
+### CA-814 "Jugar todas" con una carta robada
+
+- Cubre: P-16, H-2, H-5, H-7
+- Dado S4 con Orc Grunt en la mano de Ana en lugar del último Gold (mano Spark, Elven Curse, Gold, Gold, Orc Grunt) y un Gold arriba de su mazo. Supone que Orc Grunt no lleva la marca "orden importa" (`../cartas-orden-importa.md`, sección 3)
+- Cuando Ana pulsa "Jugar todas"
+- Entonces se juegan Spark, Elven Curse (con los aliados de las dos: 14 C), Gold, Gold y Orc Grunt; al entrar Orc Grunt su aliado roba el Gold, que se agrega al final de la mano y el botón también lo juega. Reserva: 3 G y 14 C, mano vacía y el gasto de Orc Grunt sin usar. Si la carta robada tuviera la marca, el botón se detendría y la dejaría resaltada en la mano.

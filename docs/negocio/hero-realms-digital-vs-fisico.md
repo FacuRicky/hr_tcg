@@ -46,12 +46,12 @@ Decidido por el humano. El detalle normativo está en `docs/02-diseno-solucion.m
 | Aspecto | En el MVP | Fuera del MVP |
 |---|---|---|
 | Modo | 1 vs 1 en línea entre dos humanos, y 1 vs 1 contra una IA básica en el mismo PC (D-10, D-22) | Cooperativo, 2 vs 2, 4 jugadores, jefes, IA más inteligente |
-| Reglas | Las del juego físico (ver la referencia) más D1, D2, D3, D4, D5, D7 y D9 (D-05) | D6 (arco y flechas): solo tiene sentido con el Ranger, que no está en el MVP (D-06) |
+| Reglas | Las del juego físico (ver la referencia) más D1, D2, D3, D4, D5, D7 y D9 (D-05). D4 solo para los aliados (H-7, pendiente de confirmar): el gasto y el sacrificio son siempre manuales (H-4). Turnos estrictos (H-1) y obligación de jugar toda la mano (H-2), aclaraciones del humano en `criterios/huecos-de-reglas.md`, sección 0 | D6 (arco y flechas): solo tiene sentido con el Ranger, que no está en el MVP (D-06) |
 | Tienda | Fila de 5 cartas, configurable, y mazo de mercado de 80 (D-04). Con el mazo de mercado agotado, multiplicador de daño x2 y luego x3 (D-11, D-19) | Otros largos de fila como valor por defecto |
 | Personajes | Mazo inicial genérico para los dos jugadores: 7 Gold, Ruby, Dagger, Shortsword y 50 de vida (D-03) | Siguiente etapa: las 5 clases con su mazo, su vida y sus poderes (habilidad y capacidad). Nombres provisionales en español: **el Clérigo** (Cleric), **el Guerrero** (Fighter), **el Explorador** (Ranger), **el Ladrón** (Thief) y **el Mago** (Wizard) (D-08). Después: niveles, progresión y reserva. |
 | Fatiga (D2) | Desde el turno 40, 1 de daño fijo al comienzo de cada turno, multiplicado si el mercado está agotado (D-17, D-18) | Daño creciente |
 | Temporizador (D8) | Con otra forma: partida con tiempo por turno (40 s, 1 min o 3 min) o partida libre, sin límite por turno y con 48 horas como máximo (D-09). No es el reloj por jugador del digital. | Reloj por jugador |
-| Interfaz | Habilidades automáticas (salvo los sacrificios, siempre manuales: D-24), avisos antes de terminar el turno y confirmación automática de la única opción | Botón de jugar todo (D9 lo menciona; no está en el diseño) |
+| Interfaz | Efectos de arriba de la carta aplicados al jugarla (H-3), aliados automáticos (H-7), gasto y sacrificio manuales (H-4), avisos antes de terminar el turno, confirmación automática de la única opción y botón "Jugar todas", deshabilitado mientras haya en la mano una carta con la marca "orden importa" (H-2, H-5; `cartas-orden-importa.md`) | Que el botón pase solo a atacar y a terminar el turno, como en el digital (D9) |
 | Deshacer (D10) | Entra en el MVP, hasta el último punto sin retorno del turno: comprar de la fila, robar, revelar, barajar o usar el azar (D-29). Comprar una gema de fuego se puede deshacer. | — |
 | Registro | Registro exacto de cada turno y repetición del turno del rival (D-28) | — |
 

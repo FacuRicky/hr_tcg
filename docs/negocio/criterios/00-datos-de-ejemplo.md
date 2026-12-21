@@ -1,6 +1,6 @@
 # Datos de ejemplo de los criterios de aceptación
 
-Estado: v1 (T-005). Dueño: agente Negocio.
+Estado: v2 (T-005, revisado con H-1 a H-7; se agregan las convenciones de la mano y la variante S9-G). Dueño: agente Negocio.
 
 Todos los criterios de `docs/negocio/criterios/` usan estos datos. Cada resultado de un criterio está calculado a partir de una situación de este archivo. Si se cambia un dato aquí, hay que recalcular los criterios que lo usan (la columna "Usada en" lo indica).
 
@@ -11,6 +11,9 @@ Convenciones:
 - Los mazos se listan desde la carta de arriba. Su orden es el resultado de barajar: los tests construyen ese estado directamente o buscan la semilla que lo produce.
 - Los guardias marcados con (?) en la referencia no se usan como guardias en estos datos.
 - "Fila" lista las posiciones 1 a 5, de izquierda a derecha.
+- La mano se lista en su orden, que es el que usa el botón "Jugar todas" (H-2). Las cartas robadas durante el turno se agregan al final (P-16).
+- Todos los jugadores juegan toda su mano antes de terminar el turno (H-2). Los gastos y sacrificios solo se usan cuando el criterio lo dice (H-4); los aliados se aplican solos (H-7).
+- **Marca "orden importa"** (H-5) entre las cartas de 1.1: la llevan por decisión del humano Fire Gem, Influence y Fire Bomb (sacrificio); se proponen Rally the Troops, Command, Bribe, Death Threat, Deception, Rasmus y Death Touch; Dark Energy, Orc Grunt, Rayla y Hit Job quedan a decidir, propuestas sin marca. Las demás no la llevan. Lista completa: `../cartas-orden-importa.md`.
 
 ## 1. Datos comunes
 
@@ -113,6 +116,8 @@ Turno 9, juega Ana. Partida con tiempo, 1 minuto. Multiplicador x1.
 | Reserva | 0 G, 0 C | — |
 
 Mercado: FILA-A. Gemas: 12. Pila de sacrificio: 1 carta (Gold).
+
+Fire Gem lleva la marca "orden importa": con esta mano, "Jugar todas" está deshabilitado hasta que Ana juegue Fire Gem a mano (CA-138, CA-139).
 
 Valores calculados (si Ana hace todo): Gold y Ruby dan 3 G; Profit da 2 G y su aliado 4 C (Street Thug es del Guild); Fire Gem da 2 G y, sacrificada, 3 C; Street Thug da 1 G o 2 C; Tithe Priest da 1 G o 2 V (2 campeones en juego). Según lo que elija en los dos gastos, el turno da una de estas cuatro combinaciones:
 
@@ -237,4 +242,4 @@ Turno 8, juega la IA (en el lugar de Bruno). Multiplicador x1. Mercado: FILA-A. 
 
 Si la IA juega todo: Gold 1 G, Ruby 2 G, Influence 3 G, Shortsword 2 C, Elven Curse 6 C: total 6 G y 8 C. Elven Curse no tiene aliado (no hay otra carta Wild de la IA en juego).
 
-Variante: **S9-E** (mano de la IA: Gold, Gold, Ruby, Influence, Shortsword: total 7 G y 2 C).
+Variantes: **S9-E** (mano de la IA: Gold, Gold, Ruby, Influence, Shortsword: total 7 G y 2 C), **S9-G** (mano de la IA: Gold, Ruby, Influence, Street Thug, Elven Curse: 6 G y 6 C de las cartas, más el gasto de Street Thug, +1 G o +2 C).

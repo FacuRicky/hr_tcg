@@ -1,6 +1,8 @@
 # Criterios: datos en JSON, motor sin interfaz e IA básica
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S9 salvo que se indique otra. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v2 (T-005, revisado con H-1 a H-7). Datos: `00-datos-de-ejemplo.md`, situación S9 salvo que se indique otra. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+
+Con H-4 el gasto es manual para todos: la IA decide usarlo y, según RF-42, usa siempre todos sus gastos y nunca las habilidades de sacrificio. Los aliados se le aplican solos, como a cualquier jugador (H-7). La marca "orden importa" (H-5) no la afecta: no usa el botón "Jugar todas". El orden exacto de sus jugadas es la propuesta P-15.
 
 En S9 juega la IA en el turno 8 con Gold, Ruby, Influence, Shortsword y Elven Curse (6 G, 8 C). Ana tiene 30 de vida y en juego Man-at-Arms (guardia, def 4), Orc Grunt (guardia, def 3) y Tithe Priest (def 3). Fila: FILA-A (Taxation 1, Bribe 3, Death Cultist 2, Spark 1, Rayla 4), con Orc Grunt, Influence y Wolf Shaman arriba del mazo de mercado. Gemas: 12.
 
@@ -48,7 +50,7 @@ En S9 juega la IA en el turno 8 con Gold, Ruby, Influence, Shortsword y Elven Cu
 - Cubre: RF-42, RF-23
 - Dado S9
 - Cuando la IA juega su turno
-- Entonces juega las cinco cartas: reserva 6 G y 8 C. El descarte de Elven Curse elige a Ana solo (único rival) y Ana queda con 1 descarte pendiente. La IA no sacrifica Influence.
+- Entonces juega las cinco cartas en el orden de su mano: reserva 6 G y 8 C. El descarte de Elven Curse elige a Ana solo (único rival) y Ana queda con 1 descarte pendiente. La IA no sacrifica Influence, aunque Influence lleva la marca "orden importa", y no tiene gastos que usar (no tiene campeones en juego).
 
 ### CA-607 Compra la carta más cara que puede pagar
 
@@ -91,6 +93,13 @@ En S9 juega la IA en el turno 8 con Gold, Ruby, Influence, Shortsword y Elven Cu
 - Dado S9 con la misma semilla
 - Cuando se juega dos veces el turno de la IA
 - Entonces las dos veces hace las mismas jugadas en el mismo orden (CA-606, CA-607 y CA-609).
+
+### CA-615 La IA usa el gasto de un campeón en cuanto lo juega
+
+- Cubre: RF-42, H-4
+- Dado S9-G (mano de la IA: Gold, Ruby, Influence, Street Thug, Elven Curse)
+- Cuando la IA juega su turno
+- Entonces, en este orden: Gold (1 G), Ruby (3 G), Influence (6 G), Street Thug, y en seguida activa su gasto y toma la primera opción en el orden que da el servidor; después juega Elven Curse (6 C, sin aliado: Street Thug es del Guild). Con el orden de opciones de CA-121 (+1 G antes que +2 C), la reserva final es 7 G y 6 C y Street Thug queda gastado. **Propuesta P-15** para el momento del gasto.
 
 ## Jugar contra la IA
 
