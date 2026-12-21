@@ -38,26 +38,26 @@ Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contr
 | T-001 | Adaptar la plantilla al stack: pipeline, agentes, permisos y controles de CI | Sesion principal | T-002 | `docs/01-pipeline-desarrollo.md`, `.kiro/agents/`, `scripts/ci/`, `.gitignore` | hecha |
 | T-002 | ADR 001: stack y arquitectura (Godot 4.7.2 .NET, C#, anfitrion como servidor) | Arquitecto | T-000 | `docs/adr/001-stack-y-arquitectura.md` | hecha |
 | T-003 | Documento de diseño de la solucion | Sesion principal | T-002 | `docs/02-diseno-solucion.md` | hecha |
-| T-004 | Plan de tareas (este documento) | Sesion principal | T-003 | `docs/03-tareas.md` | en PR |
+| T-004 | Plan de tareas (este documento) | Sesion principal | T-003 | `docs/03-tareas.md` | hecha |
 
 ### Oleada 1: base
 
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
-| T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces), peticiones de la seccion 4 y nombres en español de las cartas | Negocio | T-004 | RF, DR, CL | `docs/negocio/criterios-mvp.md` | pendiente |
+| T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces), peticiones de la seccion 4 y nombres en español de las cartas | Negocio | T-004 | RF, DR, CL | `docs/negocio/criterios/`, `docs/negocio/nombres-de-cartas.md`, `docs/negocio/cartas-orden-importa.md` | hecha |
 | T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` (SDK 10.0.405) y cerrar la parte del SDK de DA-04 | Humano y sesion principal | T-002 | | `global.json` | hecha |
-| T-007 | Contrato v1 (cierra DA-05): mensajes, vistas, errores, invitacion, resultado, esquema de cartas. ADR 002 de sincronizacion de la partida libre (DO-12) y enmienda del ADR 001 (seccion 4) | Arquitecto | T-005, T-006 | RF-01 a RF-09b, RF-27 a RF-31 | `contract/`, `docs/adr/` | pendiente |
+| T-007 | Contrato v1 (cierra DA-05): mensajes, vistas, errores, invitacion, resultado, esquema de cartas. ADR 002 de sincronizacion de la partida libre (DO-12) y enmienda del ADR 001 (seccion 4) | Arquitecto | T-005, T-006 | RF-01 a RF-09b, RF-27 a RF-31 | `contract/`, `docs/adr/`, `docs/02-diseno-solucion.md` (v2.1) | en PR |
 | T-008 | Esqueleto del backend: solucion y proyectos `Rules`, `Protocol`, `Server`, `Sim`; build y formato en verde | Backend | T-007 | | `backend/` | pendiente |
 | T-009 | Esqueleto del frontend: proyecto Godot 4.7.2 .NET con `net10.0`, `IGameConnection` y `ICardRenderer` vacios, escena principal | Frontend | T-007 | | `frontend/` | pendiente |
 | T-010 | Base de tests: xUnit (version exacta, cierra DA-04), herramienta de pruebas de Godot, tests de aislamiento del ADR 001 seccion 5 | Tests | T-008, T-009 | RNF-04 | `backend/Tests/`, `frontend/tests/` | pendiente |
-| T-011 | Jobs de CI de backend y frontend con los comandos de los planes de T-008 a T-010 | Sesion principal (a pedido del humano) | T-010 | | `.github/workflows/ci.yml` | pendiente |
+| T-011 | Jobs de CI: `contract-lint` (comandos en `docs/planes/T-007-arquitecto.md` y versiones probadas en `docs/reviews/T-007.md`), y backend y frontend con los comandos de los planes de T-008 a T-010. Actualizar la seccion 2 de `docs/01-pipeline-desarrollo.md` con el formato del contrato (JSON Schema 2020-12) | Sesion principal (a pedido del humano) | T-010 | | `.github/workflows/ci.yml`, `docs/01-pipeline-desarrollo.md` | pendiente |
 
 ### Oleada 2: motor de reglas (`backend/Rules/`)
 
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
 | T-012 | Modelo de cartas y efectos en JSON; carga y validacion; las 80 cartas del mercado, las basicas y las gemas de fuego | Backend | T-011 | RF-40, DR-10 | `backend/Rules/` | pendiente |
-| T-013 | Estado de partida, zonas, preparacion, turno, robo y barajado con semilla, serializacion | Backend | T-012 | RF-10 a RF-12, RF-25, DR-01, DR-20, DR-21, RNF-04 | `backend/Rules/` | pendiente |
+| T-013 | Estado de partida, zonas, preparacion, turno, robo y barajado con semilla, serializacion. Desde el principio, modelar las cartas ocultas del rival (ADR 002, seccion 4) | Backend | T-012 | RF-10 a RF-12, RF-25, DR-01, DR-20, DR-21, RNF-04 | `backend/Rules/` | pendiente |
 | T-014 | Habilidades: principal, gasto, aliado, sacrificio, preparar, elecciones, automaticas | Backend | T-013 | RF-20, RF-22, RF-23, DR-11 a DR-16 | `backend/Rules/` | pendiente |
 | T-015 | Combate, aturdir y guardias | Backend | T-014 | DR-30 a DR-35 | `backend/Rules/` | pendiente |
 | T-016 | Mercado y compras, mercado agotado y multiplicador, tope de vida, fatiga, descarte forzado, fin de partida | Backend | T-015 | RF-26, RF-30, DR-02 a DR-06, DR-22 a DR-24 | `backend/Rules/` | pendiente |
@@ -71,7 +71,7 @@ Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contr
 | T-019 | Servidor de partida: sesiones, validacion de jugadas, vistas filtradas, eventos, resultado | Backend | T-017 | RF-21, RF-31, DR-40, DR-41 | `backend/Server/` | pendiente |
 | T-020 | Tipos de partida y relojes: tiempo por turno, tiempo agotado, desconexion, pausa, 48 horas | Backend | T-019 | RF-05 a RF-09 | `backend/Server/` | pendiente |
 | T-021 | Invitaciones: tokens de un solo uso, union, credencial para volver a unirse | Backend | T-019 | RF-01 a RF-04, RNF-03 | `backend/Server/` | pendiente |
-| T-022 | IA basica y simulador por consola | Backend | T-019 | RF-41 a RF-43, RNF-05 | `backend/Server/` o donde decida T-007, `backend/Sim/` | pendiente |
+| T-022 | IA basica y simulador por consola | Backend | T-019 | RF-41 a RF-43, RNF-05 | `backend/Ai/`, `backend/Sim/` (D-52) | pendiente |
 | T-023 | Tests del servidor, de la IA y del simulador | Tests | T-019 (sigue a T-020 a T-022) | CL-11 a CL-14, CL-17, CL-18 | `backend/Tests/` | pendiente |
 
 ### Oleada 4: cliente (`frontend/`)
@@ -89,7 +89,7 @@ Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contr
 
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
-| T-030 | Sincronizacion de la partida libre en el backend: registro del turno, movimientos pendientes, deteccion de copias distintas | Backend | T-028 y el ADR de T-007 | RF-09, RF-09b, CL-20, CL-21 | `backend/` | pendiente |
+| T-030 | Sincronizacion de la partida libre en el backend: registro del turno, movimientos pendientes, deteccion de copias distintas. Antes de empezar, el Arquitecto cierra las sugerencias 1 a 3 de la ronda 2 de `docs/reviews/T-007.md` | Backend | T-028 y el ADR de T-007 | RF-09, RF-09b, CL-20, CL-21 | `backend/` | pendiente |
 | T-031 | Partida libre en el cliente: lista de partidas en curso, envio y recepcion de turnos | Frontend | T-030 | RF-09b, RF-27b | `frontend/` | pendiente |
 | T-032 | Tests de la partida libre | Tests | T-030 | CL-20, CL-21 | `backend/Tests/`, `frontend/tests/` | pendiente |
 
@@ -102,6 +102,8 @@ Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contr
 | T-035 | Prueba del MVP por el humano: partida en red con un amigo y contra la IA | Humano | T-034 | | Notas en `docs/reviews/T-035.md` | pendiente |
 
 ## 4. Peticiones entre agentes
+
+Estado al cierre de T-007: las peticiones a @negocio quedaron atendidas en T-005 y las peticiones a @arquitecto en T-007, salvo DA-08 (validación del certificado DTLS), que sigue abierta en el ADR 001. Se conservan abajo como traza.
 
 - @negocio (T-005): resolver la contradicción sobre el descarte forzado entre `hero-realms-referencia.md` (sección 9.5) y `hero-realms-digital-vs-fisico.md` (D3), y cerrar la sección 4 de este último (estado del MVP, D6 y D8 sin clases, daño de la fatiga). Ver `docs/reviews/T-001.md`, sugerencias 3 y 5.
 - @negocio (T-005), desde la revisión de T-003 (`docs/reviews/T-003.md`):

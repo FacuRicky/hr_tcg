@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.matchAborted",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-00000000000d",
+  "payload": {
+    "reason": "hostLeft"
+  }
+}

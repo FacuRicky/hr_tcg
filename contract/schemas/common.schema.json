@@ -1,0 +1,225 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/common.schema.json",
+  "title": "Tipos comunes del contrato v1",
+  "description": "Dialecto: JSON Schema 2020-12 (ver contract/README.md, sección 2). Tipos reutilizables: identificadores, sobre de mensaje, errores y referencias a cartas. No valida ningún documento por sí solo.",
+  "$defs": {
+    "protocolVersion": {
+      "description": "Versión mayor del protocolo. Los dos extremos deben tener la misma; si no, la unión se rechaza con protocol-version-mismatch.",
+      "const": 1
+    },
+    "uuid": {
+      "description": "UUID en minúsculas con guiones (RFC 9562).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "utcDateTime": {
+      "description": "Fecha y hora en UTC, RFC 3339 con sufijo Z.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "durationMs": {
+      "description": "Duración en milisegundos.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256Hex": {
+      "description": "Huella SHA-256 en hexadecimal en minúsculas.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "secret256": {
+      "description": "Valor aleatorio de 256 bits en base64url sin relleno (43 caracteres): token de invitación, credencial de reconexión, credencial de partida o aporte a la semilla. Nunca aparece en los registros (RNF-03).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "seat": {
+      "description": "Asiento del jugador en la partida, desde 0. En el MVP, 0 o 1.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "team": {
+      "description": "Equipo, desde 0. En el MVP cada jugador tiene su equipo.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "playerName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "cardId": {
+      "description": "Identificador interno de una definición de carta: nombre original en inglés, en minúsculas y con guiones. Las cartas de prueba empiezan por test-.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "instanceId": {
+      "description": "Identificador opaco de una carta concreta en la partida. Se asigna sin relación con el orden de ningún mazo. Ningún mensaje enviado a un jugador incluye el identificador de una carta que ese jugador no puede ver.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "choiceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "optionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$"
+    },
+    "cardRef": {
+      "description": "Una carta visible: su instancia y su definición.",
+      "type": "object",
+      "required": ["instanceId", "cardId"],
+      "properties": {
+        "instanceId": { "$ref": "#/$defs/instanceId" },
+        "cardId": { "$ref": "#/$defs/cardId" }
+      },
+      "additionalProperties": false
+    },
+    "inPlayCard": {
+      "description": "Carta en juego. exhausted y damage solo tienen sentido en campeones; en acciones y objetos valen false y 0.",
+      "type": "object",
+      "required": ["instanceId", "cardId", "exhausted", "damage"],
+      "properties": {
+        "instanceId": { "$ref": "#/$defs/instanceId" },
+        "cardId": { "$ref": "#/$defs/cardId" },
+        "exhausted": { "description": "true si el campeón está gastado.", "type": "boolean" },
+        "damage": { "description": "Daño recibido este turno, ya multiplicado (DR-06, DR-31).", "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "zone": {
+      "type": "string",
+      "enum": ["hand", "deck", "discard", "inPlay", "marketRow", "marketDeck", "fireGems", "sacrificePile"]
+    },
+    "resource": {
+      "type": "string",
+      "enum": ["gold", "combat", "health"]
+    },
+    "matchMode": {
+      "description": "timed: partida con tiempo. free: partida libre (RF-07).",
+      "type": "string",
+      "enum": ["timed", "free"]
+    },
+    "endReason": {
+      "description": "Lista cerrada de motivos de fin de partida (RF-30).",
+      "type": "string",
+      "enum": ["healthZero", "surrender", "opponentAbandoned", "timeLimit48h"]
+    },
+    "attackTarget": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "seat"],
+          "properties": {
+            "kind": { "const": "player" },
+            "seat": { "$ref": "#/$defs/seat" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "instanceId"],
+          "properties": {
+            "kind": { "const": "champion" },
+            "instanceId": { "$ref": "#/$defs/instanceId" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "buyModifier": {
+      "description": "Modificador de compra activo (DR-16): adónde va la próxima carta comprada y a qué cartas se aplica.",
+      "type": "object",
+      "required": ["destination", "appliesTo", "sourceInstanceId"],
+      "properties": {
+        "destination": { "type": "string", "enum": ["topOfDeck", "hand"] },
+        "appliesTo": { "type": "string", "enum": ["anyCard", "action"] },
+        "sourceInstanceId": { "$ref": "#/$defs/instanceId" }
+      },
+      "additionalProperties": false
+    },
+    "errorCode": {
+      "description": "Lista cerrada de códigos de error. Si el código necesita uno nuevo, se agrega aquí primero (contract/README.md, sección 6).",
+      "type": "string",
+      "enum": [
+        "malformed-message",
+        "protocol-version-mismatch",
+        "card-data-mismatch",
+        "not-joined",
+        "join-timeout",
+        "invalid-token",
+        "token-already-used",
+        "match-full",
+        "invalid-credential",
+        "seat-already-connected",
+        "match-not-in-progress",
+        "match-paused",
+        "not-your-turn",
+        "choice-pending",
+        "forced-discards-pending",
+        "no-choice-pending",
+        "invalid-choice",
+        "invalid-discard-selection",
+        "card-not-in-hand",
+        "card-not-in-play",
+        "hand-empty",
+        "cards-in-hand",
+        "no-expend-ability",
+        "champion-exhausted",
+        "no-self-sacrifice-ability",
+        "card-not-in-market-row",
+        "fire-gems-empty",
+        "insufficient-gold",
+        "insufficient-combat",
+        "invalid-amount",
+        "invalid-target",
+        "target-protected-by-guard",
+        "nothing-to-undo",
+        "no-pause-in-progress",
+        "unknown-match",
+        "invalid-match-credential",
+        "seed-commitment-mismatch",
+        "turn-out-of-order",
+        "turn-out-of-time",
+        "previous-hash-mismatch",
+        "illegal-turn",
+        "internal-error"
+      ]
+    },
+    "problem": {
+      "description": "Error en formato único, inspirado en RFC 9457: title y detail con el mismo sentido; type se reemplaza por code, de una lista cerrada, porque no hay HTTP. title y detail están en español y nunca contienen tokens, credenciales ni información oculta.",
+      "type": "object",
+      "required": ["code", "title"],
+      "properties": {
+        "code": { "$ref": "#/$defs/errorCode" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "detail": { "type": "string", "maxLength": 500 }
+      },
+      "additionalProperties": false
+    },
+    "envelope": {
+      "description": "Sobre común de todos los mensajes. Cada mensaje fija type con const y define payload.",
+      "type": "object",
+      "required": ["protocolVersion", "type", "messageId", "payload"],
+      "properties": {
+        "protocolVersion": { "$ref": "#/$defs/protocolVersion" },
+        "type": {
+          "description": "Identificador único de la operación: <dirección>.<nombre>, con dirección c2s, s2c o p2p.",
+          "type": "string",
+          "pattern": "^(c2s|s2c|p2p)\\.[a-zA-Z]+$"
+        },
+        "messageId": { "$ref": "#/$defs/uuid" },
+        "correlationId": {
+          "description": "messageId del mensaje que provocó este. Obligatorio en las respuestas (contract/README.md, sección 4).",
+          "$ref": "#/$defs/uuid"
+        },
+        "payload": { "type": "object" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

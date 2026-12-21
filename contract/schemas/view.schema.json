@@ -1,0 +1,342 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/view.schema.json",
+  "title": "Vista de jugador",
+  "description": "Dialecto: JSON Schema 2020-12. Lo que un jugador puede ver del estado (DR-40, DR-41), sus jugadas válidas y lo que la interfaz debe resaltar. La calcula el servidor de partida; el cliente no deduce reglas (ADR 001, regla 2). No contiene la mano del rival, el orden de ningún mazo, la semilla ni la marca \"orden importa\".",
+  "$ref": "#/$defs/playerView",
+  "$defs": {
+    "playerView": {
+      "type": "object",
+      "required": [
+        "matchId", "viewerSeat", "turnNumber", "activeSeat", "phase", "damageMultiplier",
+        "marketExhaustedAtTurn", "players", "market", "pendingChoice", "validActions",
+        "highlights", "playAll", "canUndo", "canEndTurn", "endTurnWarnings", "timer", "pause", "freeMatch"
+      ],
+      "properties": {
+        "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "viewerSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "turnNumber": { "type": "integer", "minimum": 1 },
+        "activeSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "phase": {
+          "description": "forcedDiscard: el jugador activo resuelve sus descartes pendientes (DR-07, paso 4). main: fase principal. ended: la partida terminó.",
+          "type": "string",
+          "enum": ["forcedDiscard", "main", "ended"]
+        },
+        "damageMultiplier": { "type": "integer", "enum": [1, 2, 3] },
+        "marketExhaustedAtTurn": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "null" }
+          ]
+        },
+        "players": {
+          "description": "Un elemento por asiento, ordenados por seat.",
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/playerPublic" }
+        },
+        "market": { "$ref": "#/$defs/marketView" },
+        "pendingChoice": {
+          "description": "Elección pendiente del que mira (RF-23). null si no tiene ninguna. Nunca contiene elecciones del rival.",
+          "oneOf": [
+            { "$ref": "#/$defs/choice" },
+            { "type": "null" }
+          ]
+        },
+        "validActions": {
+          "description": "Jugadas válidas del que mira en este momento, salvo las que se arman desde otro campo. Vacío fuera de su turno y con una elección pendiente. No figuran: choose ni discardForced, porque sus datos (choiceId, opciones, min y max) vienen en pendingChoice y solo valen mientras hay una elección; c2s.surrender ni c2s.pauseDecision, porque no son jugadas (D-69) y se aceptan fuera del turno. endTurn figura solo si canEndTurn es true; si endTurnWarnings no es null, el cliente pide confirmación y envía confirmWarnings true.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/validAction" }
+        },
+        "highlights": { "$ref": "#/$defs/highlights" },
+        "playAll": {
+          "description": "Botón Jugar todas (RF-24b, RF-24c). available: el servidor acepta la jugada (turno propio, fase principal, mano no vacía, sin elección pendiente). El botón se ve habilitado igual; si hay cartas con la marca, la jugada responde con s2c.playAllStopped.",
+          "type": "object",
+          "required": ["available"],
+          "properties": {
+            "available": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "canUndo": {
+          "description": "true si hay una acción del turno propio que se puede deshacer (RF-28).",
+          "type": "boolean"
+        },
+        "canEndTurn": {
+          "description": "true si el que mira puede terminar el turno: es su turno, no tiene cartas en la mano ni elección pendiente (RF-24).",
+          "type": "boolean"
+        },
+        "endTurnWarnings": {
+          "description": "Lo que el juego avisa antes de terminar el turno (RF-24, D-33). null si no hay nada que avisar o no es el turno del que mira.",
+          "oneOf": [
+            { "$ref": "#/$defs/endTurnWarnings" },
+            { "type": "null" }
+          ]
+        },
+        "timer": {
+          "description": "Solo partida con tiempo: tiempo del turno del jugador activo. null en la partida libre y en la pausa.",
+          "oneOf": [
+            { "$ref": "#/$defs/turnTimer" },
+            { "type": "null" }
+          ]
+        },
+        "pause": {
+          "description": "Solo partida con tiempo: estado de la pausa por desconexión (RF-05). null si no hay pausa.",
+          "oneOf": [
+            { "$ref": "#/$defs/pauseState" },
+            { "type": "null" }
+          ]
+        },
+        "freeMatch": {
+          "description": "Solo partida libre. null en la partida con tiempo.",
+          "oneOf": [
+            { "$ref": "#/$defs/freeMatchInfo" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "playerPublic": {
+      "description": "Datos de un jugador. hand solo aparece en el elemento del que mira (también durante el turno del rival, RF-25b); para los demás, solo handCount.",
+      "type": "object",
+      "required": [
+        "seat", "team", "playerId", "name", "connected", "health", "startingHealth", "handCount",
+        "deckCount", "discard", "inPlay", "gold", "combat", "pendingForcedDiscards", "buyModifier"
+      ],
+      "properties": {
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "team": { "$ref": "common.schema.json#/$defs/team" },
+        "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "name": { "$ref": "common.schema.json#/$defs/playerName" },
+        "connected": { "type": "boolean" },
+        "health": { "type": "integer" },
+        "startingHealth": { "type": "integer", "minimum": 1 },
+        "hand": {
+          "description": "Solo para el que mira, en el orden de la mano (el que usa Jugar todas).",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/cardRef" }
+        },
+        "handCount": { "type": "integer", "minimum": 0 },
+        "deckCount": { "type": "integer", "minimum": 0 },
+        "discard": {
+          "description": "Pila de descarte, de la más antigua a la más reciente. Es pública (DR-40).",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/cardRef" }
+        },
+        "inPlay": {
+          "description": "Cartas en juego, por orden de entrada.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/inPlayCard" }
+        },
+        "gold": { "description": "Reserva de oro (RF-21).", "type": "integer", "minimum": 0 },
+        "combat": { "description": "Reserva de combate (RF-21).", "type": "integer", "minimum": 0 },
+        "pendingForcedDiscards": { "type": "integer", "minimum": 0 },
+        "buyModifier": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/buyModifier" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "marketView": {
+      "type": "object",
+      "required": ["row", "deckCount", "fireGemsCount", "sacrificePile"],
+      "properties": {
+        "row": {
+          "description": "Fila de mercado de izquierda a derecha. null: hueco vacío (DR-05, DR-23).",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "common.schema.json#/$defs/cardRef" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "deckCount": { "type": "integer", "minimum": 0 },
+        "fireGemsCount": { "type": "integer", "minimum": 0 },
+        "sacrificePile": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/cardRef" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "highlights": {
+      "description": "Cartas que la interfaz resalta. expendAvailable: cartas propias en juego con un gasto sin usar, durante el turno propio (RF-21, H-10). orderMatters: cartas con la marca, cuando Jugar todas se canceló o se detuvo (RF-24c); vacío en otro caso.",
+      "type": "object",
+      "required": ["expendAvailable", "orderMatters"],
+      "properties": {
+        "expendAvailable": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/instanceId" }
+        },
+        "orderMatters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/instanceId" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "validAction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "instanceId"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["playCard", "useExpend", "useSelfSacrifice"] },
+            "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "buy" },
+            "source": { "const": "row" },
+            "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" },
+            "cost": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["kind", "source", "instanceId", "cost"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "source", "cost"],
+          "properties": {
+            "kind": { "const": "buy" },
+            "source": { "const": "fireGems" },
+            "cost": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "description": "Objetivo atacable y combate máximo disponible.",
+          "type": "object",
+          "required": ["kind", "target", "maxAmount"],
+          "properties": {
+            "kind": { "const": "attack" },
+            "target": { "$ref": "common.schema.json#/$defs/attackTarget" },
+            "maxAmount": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["playAll", "undo", "endTurn"] }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "choiceOption": {
+      "description": "Una opción válida (RF-23). Según el tipo de elección trae una carta, un jugador o los efectos de una opción \"o\".",
+      "type": "object",
+      "required": ["optionId"],
+      "properties": {
+        "optionId": { "$ref": "common.schema.json#/$defs/optionId" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "cards.schema.json#/$defs/effect" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "choice": {
+      "description": "Elección pendiente. kind: option (opción \"o\"), optional (efecto \"puedes\", una sola opción, min 0), cards (cartas de la mano o del descarte, por ejemplo sacrificar), target (campeón u objetivo), opponent (rival elegido), drawCount (cuántas robar, Estampida), forcedDiscard (descartes pendientes al comienzo del turno; se responde con discardForced). Las opciones van en el orden que la IA usa para tomar la primera (RF-42).",
+      "type": "object",
+      "required": ["choiceId", "kind", "purpose", "sourceInstanceId", "min", "max", "options"],
+      "properties": {
+        "choiceId": { "$ref": "common.schema.json#/$defs/choiceId" },
+        "kind": {
+          "type": "string",
+          "enum": ["option", "optional", "cards", "target", "opponent", "drawCount", "forcedDiscard"]
+        },
+        "purpose": {
+          "description": "Para qué es la elección, para que la interfaz muestre el texto y la acción correctos sin deducir reglas. Lo fija el servidor según el efecto que la pide (cards.schema.json, effect): sacrifice (sacrificeCards), discard (discard propio), forcedDiscard (descartes pendientes), putOnDeckTop (discardToDeckTop), stun (stun), exhaust (exhaust), prepare (prepare), chooseOption (chooseOne), draw (draw optional o upTo), chooseOpponent (opponentDiscards). Lista cerrada: un efecto nuevo que pida elegir agrega su valor aquí.",
+          "type": "string",
+          "enum": ["sacrifice", "discard", "forcedDiscard", "putOnDeckTop", "stun", "exhaust", "prepare", "chooseOption", "draw", "chooseOpponent"]
+        },
+        "sourceInstanceId": {
+          "description": "Carta cuyo efecto pide la elección. En forcedDiscard, la primera carta que asignó el descarte.",
+          "$ref": "common.schema.json#/$defs/instanceId"
+        },
+        "min": { "type": "integer", "minimum": 0 },
+        "max": { "type": "integer", "minimum": 1 },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/choiceOption" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "endTurnWarnings": {
+      "description": "Pendientes al terminar el turno (RF-24, I-5). Nunca incluye autosacrificios (D-33).",
+      "type": "object",
+      "required": ["unusedExpend", "unspentCombat", "affordablePurchases"],
+      "properties": {
+        "unusedExpend": {
+          "description": "Campeones propios preparados con un gasto sin usar.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/instanceId" }
+        },
+        "unspentCombat": { "type": "integer", "minimum": 0 },
+        "affordablePurchases": {
+          "description": "true si queda alguna carta de la fila o una gema de fuego que se puede pagar.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "turnTimer": {
+      "description": "remainingMs vale en el momento de enviar la vista; el cliente descuenta con su reloj hasta la siguiente. Deshacer no devuelve tiempo (RF-28).",
+      "type": "object",
+      "required": ["limitMs", "remainingMs"],
+      "properties": {
+        "limitMs": { "$ref": "common.schema.json#/$defs/durationMs" },
+        "remainingMs": { "$ref": "common.schema.json#/$defs/durationMs" }
+      },
+      "additionalProperties": false
+    },
+    "pauseState": {
+      "description": "Pausa por desconexión (RF-05). decisionRemainingMs: lo que queda de la cuenta atrás de 30 s (0 cuando terminó: cuenta como Esperar, D-23). pauseRemainingMs: lo que queda de los 5 minutos. canDecide: true solo para el jugador conectado.",
+      "type": "object",
+      "required": ["disconnectedSeat", "decisionRemainingMs", "pauseRemainingMs", "canDecide"],
+      "properties": {
+        "disconnectedSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "decisionRemainingMs": { "$ref": "common.schema.json#/$defs/durationMs" },
+        "pauseRemainingMs": { "$ref": "common.schema.json#/$defs/durationMs" },
+        "canDecide": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "freeMatchInfo": {
+      "description": "Partida libre (RF-09, RF-09b, CA-705).",
+      "type": "object",
+      "required": ["createdAtUtc", "deadlineUtc", "pendingOutgoing", "opponentReachable"],
+      "properties": {
+        "createdAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+        "deadlineUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+        "pendingOutgoing": {
+          "description": "Movimientos propios pendientes de entrega (turnos y rendición).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "opponentReachable": {
+          "description": "true si ahora hay conexión con el juego del rival.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

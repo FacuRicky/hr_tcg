@@ -1,0 +1,367 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/events.schema.json",
+  "title": "Eventos de partida",
+  "description": "Dialecto: JSON Schema 2020-12. Lo que pasó como consecuencia de una jugada, para el registro del turno (RF-27), la repetición (RF-27b), deshacer (RF-28) y el turno enviado en la partida libre (ADR 002). Cada destinatario recibe su versión filtrada: los campos marcados como \"solo para el dueño\" se omiten para los demás.",
+  "$ref": "#/$defs/event",
+  "$defs": {
+    "eventBase": {
+      "type": "object",
+      "required": ["seq", "kind", "pointOfNoReturn"],
+      "properties": {
+        "seq": {
+          "description": "Número de orden del evento dentro del turno, desde 1. Fija el orden del registro, también el de varios aliados que se habilitan a la vez (RF-27).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": { "type": "string" },
+        "pointOfNoReturn": {
+          "description": "true si el evento es un punto sin retorno (DR-50 a DR-52): nada anterior se puede deshacer.",
+          "type": "boolean"
+        }
+      }
+    },
+    "event": {
+      "oneOf": [
+        { "$ref": "#/$defs/turnStarted" },
+        { "$ref": "#/$defs/fatigueDamage" },
+        { "$ref": "#/$defs/cardPlayed" },
+        { "$ref": "#/$defs/abilityUsed" },
+        { "$ref": "#/$defs/resourceGained" },
+        { "$ref": "#/$defs/cardsDrawn" },
+        { "$ref": "#/$defs/deckReshuffled" },
+        { "$ref": "#/$defs/cardDiscarded" },
+        { "$ref": "#/$defs/forcedDiscardAssigned" },
+        { "$ref": "#/$defs/cardSacrificed" },
+        { "$ref": "#/$defs/cardBought" },
+        { "$ref": "#/$defs/marketRowRefilled" },
+        { "$ref": "#/$defs/damageMultiplierChanged" },
+        { "$ref": "#/$defs/attacked" },
+        { "$ref": "#/$defs/championStunned" },
+        { "$ref": "#/$defs/championExhausted" },
+        { "$ref": "#/$defs/championPrepared" },
+        { "$ref": "#/$defs/buyModifierSet" },
+        { "$ref": "#/$defs/cardMovedToDeckTop" },
+        { "$ref": "#/$defs/choiceResolved" },
+        { "$ref": "#/$defs/turnTimedOut" },
+        { "$ref": "#/$defs/turnEnded" },
+        { "$ref": "#/$defs/playerSurrendered" },
+        { "$ref": "#/$defs/matchEnded" },
+        { "$ref": "#/$defs/copiesDiverged" }
+      ]
+    },
+    "turnStarted": {
+      "description": "Comienzo del turno (DR-07, paso 1).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "turnStarted" },
+        "turnNumber": { "type": "integer", "minimum": 1 },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "damageMultiplier": { "type": "integer", "enum": [1, 2, 3] }
+      },
+      "required": ["turnNumber", "seat", "damageMultiplier"],
+      "unevaluatedProperties": false
+    },
+    "fatigueDamage": {
+      "description": "Fatiga (DR-04), ya multiplicada (DR-06).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "fatigueDamage" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "damage": { "type": "integer", "minimum": 0 },
+        "healthAfter": { "type": "integer" }
+      },
+      "required": ["seat", "damage", "healthAfter"],
+      "unevaluatedProperties": false
+    },
+    "cardPlayed": {
+      "description": "Una carta pasa de la mano a en juego. viaPlayAll: la jugó el botón Jugar todas (cada carta se deshace por separado, D-56).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "cardPlayed" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "viaPlayAll": { "type": "boolean" }
+      },
+      "required": ["seat", "card", "viaPlayAll"],
+      "unevaluatedProperties": false
+    },
+    "abilityUsed": {
+      "description": "Se activa una habilidad de aliado, un gasto o un autosacrificio de la carta indicada. Sus efectos vienen en los eventos siguientes.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "abilityUsed" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "trigger": { "type": "string", "enum": ["ally", "expend", "selfSacrifice"] }
+      },
+      "required": ["seat", "card", "trigger"],
+      "unevaluatedProperties": false
+    },
+    "resourceGained": {
+      "description": "Oro, combate o vida ganados. amount es lo que se sumó de verdad (la vida, después del tope, DR-02). recalculation: diferencia por recálculo de una cuenta (DR-19).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "resourceGained" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "resource": { "$ref": "common.schema.json#/$defs/resource" },
+        "amount": { "type": "integer", "minimum": 0 },
+        "sourceInstanceId": { "$ref": "common.schema.json#/$defs/instanceId" },
+        "recalculation": { "type": "boolean" }
+      },
+      "required": ["seat", "resource", "amount", "sourceInstanceId", "recalculation"],
+      "unevaluatedProperties": false
+    },
+    "cardsDrawn": {
+      "description": "Robo de cartas (punto sin retorno, DR-50). cards: solo para el dueño; los demás reciben solo count.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "cardsDrawn" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "count": { "type": "integer", "minimum": 0 },
+        "cards": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/cardRef" } }
+      },
+      "required": ["seat", "count"],
+      "unevaluatedProperties": false
+    },
+    "deckReshuffled": {
+      "description": "El descarte se baraja como mazo nuevo (DR-21; punto sin retorno).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "deckReshuffled" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "count": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["seat", "count"],
+      "unevaluatedProperties": false
+    },
+    "cardDiscarded": {
+      "description": "Una carta va al descarte. reason: forced (descarte pendiente, RF-26), effect (Don élfico y similares), cleanup (fase de descarte, DR-20), timeout (tiempo agotado, RF-08), stunned no aplica (ver championStunned).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "cardDiscarded" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "from": { "type": "string", "enum": ["hand", "inPlay"] },
+        "reason": { "type": "string", "enum": ["forced", "effect", "cleanup", "timeout"] }
+      },
+      "required": ["seat", "card", "from", "reason"],
+      "unevaluatedProperties": false
+    },
+    "forcedDiscardAssigned": {
+      "description": "Un rival queda con descartes pendientes (RF-26).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "forcedDiscardAssigned" },
+        "targetSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "amount": { "type": "integer", "minimum": 1 },
+        "sourceInstanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+      },
+      "required": ["targetSeat", "amount", "sourceInstanceId"],
+      "unevaluatedProperties": false
+    },
+    "cardSacrificed": {
+      "description": "Una carta va a la pila de sacrificio, o la gema de fuego a su pila (DR-13). No es punto sin retorno.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "cardSacrificed" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "from": { "type": "string", "enum": ["hand", "discard", "inPlay"] },
+        "to": { "type": "string", "enum": ["sacrificePile", "supplyPile"] },
+        "self": { "description": "true si es un autosacrificio.", "type": "boolean" }
+      },
+      "required": ["seat", "card", "from", "to", "self"],
+      "unevaluatedProperties": false
+    },
+    "cardBought": {
+      "description": "Compra (DR-22). Desde la fila es punto sin retorno; una gema de fuego no (DR-50, DR-51). rowSlot: posición de la fila, desde 0.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "cardBought" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "source": { "type": "string", "enum": ["row", "fireGems"] },
+        "rowSlot": { "type": "integer", "minimum": 0 },
+        "cost": { "type": "integer", "minimum": 0 },
+        "destination": { "type": "string", "enum": ["discard", "topOfDeck", "hand"] }
+      },
+      "required": ["seat", "card", "source", "cost", "destination"],
+      "unevaluatedProperties": false
+    },
+    "marketRowRefilled": {
+      "description": "El hueco de la fila se rellena con la siguiente carta del mazo de mercado (DR-23). card null: el hueco queda vacío. exhaustedNow: era la última carta del mazo de mercado (DR-05).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "marketRowRefilled" },
+        "rowSlot": { "type": "integer", "minimum": 0 },
+        "card": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/cardRef" },
+            { "type": "null" }
+          ]
+        },
+        "exhaustedNow": { "type": "boolean" }
+      },
+      "required": ["rowSlot", "card", "exhaustedNow"],
+      "unevaluatedProperties": false
+    },
+    "damageMultiplierChanged": {
+      "description": "El multiplicador de daño pasa a x2 o x3 (DR-05).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "damageMultiplierChanged" },
+        "damageMultiplier": { "type": "integer", "enum": [2, 3] }
+      },
+      "required": ["damageMultiplier"],
+      "unevaluatedProperties": false
+    },
+    "attacked": {
+      "description": "Ataque con combate. combatSpent: combate gastado; damage: daño hecho, ya multiplicado (DR-06).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "attacked" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "target": { "$ref": "common.schema.json#/$defs/attackTarget" },
+        "combatSpent": { "type": "integer", "minimum": 1 },
+        "damage": { "type": "integer", "minimum": 0 },
+        "targetHealthAfter": { "description": "Solo si el objetivo es un jugador.", "type": "integer" }
+      },
+      "required": ["seat", "target", "combatSpent", "damage"],
+      "unevaluatedProperties": false
+    },
+    "championStunned": {
+      "description": "Un campeón queda aturdido y va al descarte de su dueño (DR-31, DR-34).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "championStunned" },
+        "ownerSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "cause": { "type": "string", "enum": ["damage", "effect"] }
+      },
+      "required": ["ownerSeat", "card", "cause"],
+      "unevaluatedProperties": false
+    },
+    "championExhausted": {
+      "description": "Un campeón queda gastado, por su gasto o por un efecto (DR-11, DR-14).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "championExhausted" },
+        "ownerSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "cause": { "type": "string", "enum": ["expend", "effect"] }
+      },
+      "required": ["ownerSeat", "card", "cause"],
+      "unevaluatedProperties": false
+    },
+    "championPrepared": {
+      "description": "Un campeón vuelve a estar preparado, por efecto o en la fase de descarte (DR-11, DR-20).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "championPrepared" },
+        "ownerSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" },
+        "cause": { "type": "string", "enum": ["effect", "cleanup"] }
+      },
+      "required": ["ownerSeat", "card", "cause"],
+      "unevaluatedProperties": false
+    },
+    "buyModifierSet": {
+      "description": "Se activa un modificador de compra; reemplaza al anterior (DR-16).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "buyModifierSet" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "modifier": { "$ref": "common.schema.json#/$defs/buyModifier" }
+      },
+      "required": ["seat", "modifier"],
+      "unevaluatedProperties": false
+    },
+    "cardMovedToDeckTop": {
+      "description": "Una carta del descarte pasa encima del mazo (Atraco, Varrick). La carta es pública porque sale del descarte.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "cardMovedToDeckTop" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "card": { "$ref": "common.schema.json#/$defs/cardRef" }
+      },
+      "required": ["seat", "card"],
+      "unevaluatedProperties": false
+    },
+    "choiceResolved": {
+      "description": "Se resolvió una elección (RF-23). optionIds vacío: se rechazó un efecto opcional. En la versión para el rival, si las opciones eran cartas ocultas (descartes forzados), los descartes vienen como cardDiscarded y optionIds se omite.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "choiceResolved" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "choiceId": { "$ref": "common.schema.json#/$defs/choiceId" },
+        "optionIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/optionId" } },
+        "automatic": { "description": "true si se eligió sola por ser la única opción obligatoria (D7).", "type": "boolean" }
+      },
+      "required": ["seat", "choiceId", "automatic"],
+      "unevaluatedProperties": false
+    },
+    "turnTimedOut": {
+      "description": "El jugador activo agotó su tiempo (RF-08). Le siguen la fase de descarte y la de robo.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "turnTimedOut" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" }
+      },
+      "required": ["seat"],
+      "unevaluatedProperties": false
+    },
+    "turnEnded": {
+      "description": "Fin del turno (punto sin retorno, DR-52). Le siguen los eventos de la fase de descarte y de robo.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "turnEnded" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "goldLost": { "type": "integer", "minimum": 0 },
+        "combatLost": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["seat", "goldLost", "combatLost"],
+      "unevaluatedProperties": false
+    },
+    "playerSurrendered": {
+      "description": "Rendición (RF-06). No cambia el estado del turno en curso.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "playerSurrendered" },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" }
+      },
+      "required": ["seat"],
+      "unevaluatedProperties": false
+    },
+    "matchEnded": {
+      "description": "Fin de la partida (punto sin retorno, DR-52). winnerTeam null: empate.",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "matchEnded" },
+        "reason": { "$ref": "common.schema.json#/$defs/endReason" },
+        "winnerTeam": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/team" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["reason", "winnerTeam"],
+      "unevaluatedProperties": false
+    },
+    "copiesDiverged": {
+      "description": "Solo partida libre: las copias no coincidían y se aplicó la copia más nueva (D-57, contract/README.md, sección 10.5). Queda en el registro para avisar a los dos jugadores; la partida sigue. ownerCorrections: cantidad de correcciones del dueño (p2p.syncAck corrections), incluidas las instancias rechazadas; se omite si no hubo. unresolved: true si después de aplicar las correcciones las huellas siguieron sin coincidir (se reintenta en la siguiente sesión).",
+      "$ref": "#/$defs/eventBase",
+      "properties": {
+        "kind": { "const": "copiesDiverged" },
+        "turnNumber": { "type": "integer", "minimum": 0 },
+        "winnerSeat": { "$ref": "common.schema.json#/$defs/seat" },
+        "localHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+        "remoteHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+        "ownerCorrections": { "type": "integer", "minimum": 1 },
+        "unresolved": { "type": "boolean" }
+      },
+      "required": ["turnNumber", "winnerSeat", "localHash", "remoteHash"],
+      "unevaluatedProperties": false
+    }
+  }
+}

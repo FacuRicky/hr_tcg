@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "pruebas-1",
+  "testOnly": true,
+  "cards": [
+    {
+      "id": "test-earthquake",
+      "name": "PRUEBA-Terremoto",
+      "originalName": "TEST-Earthquake",
+      "faction": "none",
+      "type": "action",
+      "cost": 0,
+      "subtypes": [],
+      "marketCopies": 0,
+      "abilities": [
+        {
+          "trigger": "onPlay",
+          "effects": [
+            { "op": "stun", "target": { "owner": "opponent", "mode": "all" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-ambush",
+      "name": "PRUEBA-Emboscada",
+      "originalName": "TEST-Ambush",
+      "faction": "none",
+      "type": "action",
+      "cost": 0,
+      "subtypes": [],
+      "marketCopies": 0,
+      "abilities": [
+        {
+          "trigger": "onPlay",
+          "effects": [
+            { "op": "exhaust", "target": { "owner": "opponent", "mode": "chosen" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+  "mode": "free",
+  "startedAtUtc": "2026-03-01T10:00:00Z",
+  "endedAtUtc": "2026-03-03T10:00:00Z",
+  "config": {
+    "mode": "free",
+    "maxDurationHours": 48,
+    "marketRowSize": 5,
+    "fireGemCount": 16,
+    "fatigue": { "startTurn": 40, "damage": 1 },
+    "players": [
+      {
+        "seat": 0,
+        "team": 0,
+        "startingDeck": [
+          { "cardId": "gold", "count": 7 },
+          { "cardId": "ruby", "count": 1 },
+          { "cardId": "dagger", "count": 1 },
+          { "cardId": "shortsword", "count": 1 }
+        ],
+        "startingHealth": 50,
+        "powers": []
+      },
+      {
+        "seat": 1,
+        "team": 1,
+        "startingDeck": [
+          { "cardId": "gold", "count": 7 },
+          { "cardId": "ruby", "count": 1 },
+          { "cardId": "dagger", "count": 1 },
+          { "cardId": "shortsword", "count": 1 }
+        ],
+        "startingHealth": 50,
+        "powers": []
+      }
+    ],
+    "cardData": {
+      "dataVersion": "base-1",
+      "hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    }
+  },
+  "cardDataVersion": "base-1",
+  "participants": [
+    { "seat": 0, "team": 0, "playerId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "name": "Ana", "finalHealth": 31 },
+    { "seat": 1, "team": 1, "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "name": "Bruno", "finalHealth": 31 }
+  ],
+  "outcome": { "kind": "draw" },
+  "reason": "timeLimit48h",
+  "turns": 12,
+  "signature": null
+}

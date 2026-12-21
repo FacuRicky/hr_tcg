@@ -1,0 +1,20 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.choiceRequested",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-000000000006",
+  "correlationId": "0e7c1a52-0000-4a2b-8c3d-000000000012",
+  "payload": {
+    "choice": {
+      "choiceId": "ch12",
+      "kind": "option",
+      "purpose": "chooseOption",
+      "sourceInstanceId": "m060",
+      "min": 1,
+      "max": 1,
+      "options": [
+        { "optionId": "o1", "effects": [{ "op": "gainGold", "amount": 1 }] },
+        { "optionId": "o2", "effects": [{ "op": "gainCombat", "amount": 2 }] }
+      ]
+    }
+  }
+}

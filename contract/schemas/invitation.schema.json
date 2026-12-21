@@ -1,0 +1,32 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/invitation.schema.json",
+  "title": "Contenido del código de invitación",
+  "description": "Dialecto: JSON Schema 2020-12. Contenido decodificado del código de invitación (ADR 001, sección 3.6). Codificación: el texto HR1. seguido de la serialización RFC 8785 (JCS) de este objeto en UTF-8, codificada en base64url sin relleno (contract/README.md, sección 7). El código contiene el token: es secreto y no aparece en los registros (RNF-03).",
+  "$ref": "#/$defs/invitation",
+  "$defs": {
+    "invitation": {
+      "type": "object",
+      "required": ["v", "mode", "host", "port", "token"],
+      "properties": {
+        "v": { "description": "Versión del formato del código.", "const": 1 },
+        "mode": {
+          "description": "timed: el invitado se une con c2s.join. free: el invitado se une con p2p.join (ADR 002).",
+          "$ref": "common.schema.json#/$defs/matchMode"
+        },
+        "host": {
+          "description": "Dirección que el anfitrión escribe o pega al crear la partida: IPv4, IPv6 o nombre de host (por ejemplo de Tailscale). D-60.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[A-Za-z0-9.:\\-\\[\\]]+$"
+        },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "token": {
+          "description": "Token de un solo uso, 256 bits, generado en backend/Server/ con un generador criptográfico.",
+          "$ref": "common.schema.json#/$defs/secret256"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.undone",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-000000000009",
+  "correlationId": "0e7c1a52-0000-4a2b-8c3d-000000000019",
+  "payload": {
+    "undoneSeqs": [1, 2, 3, 4],
+    "view": {
+      "matchId": "3f2b8c1e-5a4d-4e7f-9b21-6c0d8e9f1a23",
+      "viewerSeat": 0,
+      "turnNumber": 9,
+      "activeSeat": 0,
+      "phase": "main",
+      "damageMultiplier": 1,
+      "marketExhaustedAtTurn": null,
+      "players": [
+        {
+          "seat": 0,
+          "team": 0,
+          "playerId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "name": "Ana",
+          "connected": true,
+          "health": 38,
+          "startingHealth": 50,
+          "hand": [
+            { "instanceId": "c003", "cardId": "gold" },
+            { "instanceId": "c008", "cardId": "ruby" },
+            { "instanceId": "m041", "cardId": "profit" },
+            { "instanceId": "m022", "cardId": "tithe-priest" },
+            { "instanceId": "g05", "cardId": "fire-gem" }
+          ],
+          "handCount": 5,
+          "deckCount": 4,
+          "discard": [
+            { "instanceId": "c001", "cardId": "gold" },
+            { "instanceId": "c002", "cardId": "gold" },
+            { "instanceId": "c004", "cardId": "gold" },
+            { "instanceId": "c010", "cardId": "shortsword" },
+            { "instanceId": "c005", "cardId": "gold" },
+            { "instanceId": "m055", "cardId": "influence" }
+          ],
+          "inPlay": [
+            { "instanceId": "m060", "cardId": "street-thug", "exhausted": false, "damage": 0 }
+          ],
+          "gold": 0,
+          "combat": 0,
+          "pendingForcedDiscards": 0,
+          "buyModifier": null
+        },
+        {
+          "seat": 1,
+          "team": 1,
+          "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "name": "Bruno",
+          "connected": true,
+          "health": 41,
+          "startingHealth": 50,
+          "handCount": 5,
+          "deckCount": 7,
+          "discard": [
+            { "instanceId": "c111", "cardId": "gold" },
+            { "instanceId": "c112", "cardId": "gold" },
+            { "instanceId": "c119", "cardId": "shortsword" },
+            { "instanceId": "c113", "cardId": "gold" },
+            { "instanceId": "m061", "cardId": "street-thug" },
+            { "instanceId": "m042", "cardId": "profit" }
+          ],
+          "inPlay": [],
+          "gold": 0,
+          "combat": 0,
+          "pendingForcedDiscards": 0,
+          "buyModifier": null
+        }
+      ],
+      "market": {
+        "row": [
+          { "instanceId": "m011", "cardId": "taxation" },
+          { "instanceId": "m044", "cardId": "bribe" },
+          { "instanceId": "m070", "cardId": "death-cultist" },
+          { "instanceId": "m090", "cardId": "spark" },
+          { "instanceId": "m075", "cardId": "rayla-endweaver" }
+        ],
+        "deckCount": 60,
+        "fireGemsCount": 12,
+        "sacrificePile": [
+          { "instanceId": "c101", "cardId": "gold" }
+        ]
+      },
+      "pendingChoice": null,
+      "validActions": [
+        { "kind": "playCard", "instanceId": "c003" },
+        { "kind": "playCard", "instanceId": "c008" },
+        { "kind": "playCard", "instanceId": "m041" },
+        { "kind": "playCard", "instanceId": "m022" },
+        { "kind": "playCard", "instanceId": "g05" },
+        { "kind": "useExpend", "instanceId": "m060" },
+        { "kind": "playAll" }
+      ],
+      "highlights": { "expendAvailable": ["m060"], "orderMatters": [] },
+      "playAll": { "available": true },
+      "canUndo": false,
+      "canEndTurn": false,
+      "endTurnWarnings": null,
+      "timer": { "limitMs": 60000, "remainingMs": 47800 },
+      "pause": null,
+      "freeMatch": null
+    }
+  }
+}

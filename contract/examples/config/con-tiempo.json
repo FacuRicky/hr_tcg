@@ -1,0 +1,37 @@
+{
+  "mode": "timed",
+  "turnLimitSeconds": 60,
+  "marketRowSize": 5,
+  "fireGemCount": 16,
+  "fatigue": { "startTurn": 40, "damage": 1 },
+  "players": [
+    {
+      "seat": 0,
+      "team": 0,
+      "startingDeck": [
+        { "cardId": "gold", "count": 7 },
+        { "cardId": "ruby", "count": 1 },
+        { "cardId": "dagger", "count": 1 },
+        { "cardId": "shortsword", "count": 1 }
+      ],
+      "startingHealth": 50,
+      "powers": []
+    },
+    {
+      "seat": 1,
+      "team": 1,
+      "startingDeck": [
+        { "cardId": "gold", "count": 7 },
+        { "cardId": "ruby", "count": 1 },
+        { "cardId": "dagger", "count": 1 },
+        { "cardId": "shortsword", "count": 1 }
+      ],
+      "startingHealth": 50,
+      "powers": []
+    }
+  ],
+  "cardData": {
+    "dataVersion": "base-1",
+    "hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+  }
+}

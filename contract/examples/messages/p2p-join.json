@@ -1,0 +1,16 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.join",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-000000000001",
+  "payload": {
+    "token": "Zk3pQ9vX2mL7tR4wB8nC1yH6dF0sJ5gK2aE9uV7xW3q",
+    "player": {
+      "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+      "name": "Bruno"
+    },
+    "cardData": {
+      "dataVersion": "base-1",
+      "hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+    }
+  }
+}

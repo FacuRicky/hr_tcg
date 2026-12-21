@@ -1,0 +1,24 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.syncAck",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-00000000000c",
+  "correlationId": "9a4f2c61-0000-4d3e-8f1a-00000000000a",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "status": "adjusted",
+    "copy": {
+      "lastTurnNumber": 13,
+      "publicHash": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+      "updatedAtUtc": "2026-03-02T22:00:09Z"
+    },
+    "ownerCounts": { "seat": 1, "handCount": 5, "deckCount": 5 },
+    "corrections": [
+      {
+        "change": "addedToOwnerDiscard",
+        "reason": "missingFromProjection",
+        "seat": 1,
+        "card": { "instanceId": "m061", "cardId": "street-thug" }
+      }
+    ]
+  }
+}
