@@ -46,7 +46,8 @@ Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contr
 |---|---|---|---|---|---|---|
 | T-005 | Criterios de aceptacion del MVP (Dado/Cuando/Entonces), peticiones de la seccion 4 y nombres en español de las cartas | Negocio | T-004 | RF, DR, CL | `docs/negocio/criterios/`, `docs/negocio/nombres-de-cartas.md`, `docs/negocio/cartas-orden-importa.md` | hecha |
 | T-006 | Instalar Godot 4.7.2 .NET y .NET SDK 10; fijar `global.json` (SDK 10.0.405) y cerrar la parte del SDK de DA-04 | Humano y sesion principal | T-002 | | `global.json` | hecha |
-| T-007 | Contrato v1 (cierra DA-05): mensajes, vistas, errores, invitacion, resultado, esquema de cartas. ADR 002 de sincronizacion de la partida libre (DO-12) y enmienda del ADR 001 (seccion 4) | Arquitecto | T-005, T-006 | RF-01 a RF-09b, RF-27 a RF-31 | `contract/`, `docs/adr/`, `docs/02-diseno-solucion.md` (v2.1) | en PR |
+| T-007 | Contrato v1 (cierra DA-05): mensajes, vistas, errores, invitacion, resultado, esquema de cartas. ADR 002 de sincronizacion de la partida libre (DO-12) y enmienda del ADR 001 (seccion 4) | Arquitecto | T-005, T-006 | RF-01 a RF-09b, RF-27 a RF-31 | `contract/`, `docs/adr/`, `docs/02-diseno-solucion.md` (v2.1) | hecha |
+| T-007b | Reproduccion de turnos como mecanismo principal de la partida libre (D-70 a D-73) | Arquitecto | T-007 | RF-09b | `contract/`, `docs/adr/002-sincronizacion-partida-libre.md`, `docs/02-diseno-solucion.md` (v2.2) | en PR |
 | T-008 | Esqueleto del backend: solucion y proyectos `Rules`, `Protocol`, `Server`, `Sim`; build y formato en verde | Backend | T-007 | | `backend/` | pendiente |
 | T-009 | Esqueleto del frontend: proyecto Godot 4.7.2 .NET con `net10.0`, `IGameConnection` y `ICardRenderer` vacios, escena principal | Frontend | T-007 | | `frontend/` | pendiente |
 | T-010 | Base de tests: xUnit (version exacta, cierra DA-04), herramienta de pruebas de Godot, tests de aislamiento del ADR 001 seccion 5 | Tests | T-008, T-009 | RNF-04 | `backend/Tests/`, `frontend/tests/` | pendiente |
@@ -89,7 +90,7 @@ Al final de la oleada 4 ya se puede jugar una partida con tiempo, en red y contr
 
 | ID | Tarea | Agente | Depende de | Cubre | Entregable | Estado |
 |---|---|---|---|---|---|---|
-| T-030 | Sincronizacion de la partida libre en el backend: registro del turno, movimientos pendientes, deteccion de copias distintas. Antes de empezar, el Arquitecto cierra las sugerencias 1 a 3 de la ronda 2 de `docs/reviews/T-007.md` | Backend | T-028 y el ADR de T-007 | RF-09, RF-09b, CL-20, CL-21 | `backend/` | pendiente |
+| T-030 | Sincronizacion de la partida libre en el backend: registro del turno, movimientos pendientes, deteccion de copias distintas. Mecanismo principal: reproduccion de turnos (ADR 002, D-70, D-73) | Backend | T-028 y el ADR de T-007 | RF-09, RF-09b, CL-20, CL-21 | `backend/` | pendiente |
 | T-031 | Partida libre en el cliente: lista de partidas en curso, envio y recepcion de turnos | Frontend | T-030 | RF-09b, RF-27b | `frontend/` | pendiente |
 | T-032 | Tests de la partida libre | Tests | T-030 | CL-20, CL-21 | `backend/Tests/`, `frontend/tests/` | pendiente |
 
