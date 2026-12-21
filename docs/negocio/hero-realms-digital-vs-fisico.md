@@ -41,21 +41,26 @@ Cada punto indica su nivel de confirmación: **[oficial]** si lo publicó Wise W
 
 ## 4. Qué entra en el MVP
 
-Propuesta, pendiente de que el humano la confirme:
+Decidido por el humano. El detalle normativo está en `docs/02-diseno-solucion.md`; los números D-NN son las decisiones de su sección 10.1.
 
-| Aspecto | Propuesta para el MVP | Fuera del MVP |
+| Aspecto | En el MVP | Fuera del MVP |
 |---|---|---|
-| Modo | 1 vs 1 en línea entre dos jugadores humanos | IA, cooperativo, 4 jugadores, jefes |
-| Reglas | Las del juego físico (ver la referencia) más D1 a D9 | — |
-| Tienda | Fila de 5 cartas, mazo de mercado de 80 (decidido) | Otros largos de fila |
-| Personajes | Mazo inicial genérico para los dos jugadores: 7 Gold, Ruby, Dagger, Shortsword y 50 de vida (decidido) | Siguiente etapa: las 5 clases con su mazo, su vida y sus poderes (habilidad y capacidad). Nombres provisionales en español: **el Clérigo** (Cleric), **el Guerrero** (Fighter), **el Explorador** (Ranger), **el Ladrón** (Thief) y **el Mago** (Wizard). Después: niveles, progresión y reserva. |
-| Interfaz | Habilidades automáticas, avisos y confirmación automática | Deshacer (requiere guardar el historial de estados; conviene diseñarlo desde el principio aunque se implemente después) |
+| Modo | 1 vs 1 en línea entre dos humanos, y 1 vs 1 contra una IA básica en el mismo PC (D-10, D-22) | Cooperativo, 2 vs 2, 4 jugadores, jefes, IA más inteligente |
+| Reglas | Las del juego físico (ver la referencia) más D1, D2, D3, D4, D5, D7 y D9 (D-05) | D6 (arco y flechas): solo tiene sentido con el Ranger, que no está en el MVP (D-06) |
+| Tienda | Fila de 5 cartas, configurable, y mazo de mercado de 80 (D-04). Con el mazo de mercado agotado, multiplicador de daño x2 y luego x3 (D-11, D-19) | Otros largos de fila como valor por defecto |
+| Personajes | Mazo inicial genérico para los dos jugadores: 7 Gold, Ruby, Dagger, Shortsword y 50 de vida (D-03) | Siguiente etapa: las 5 clases con su mazo, su vida y sus poderes (habilidad y capacidad). Nombres provisionales en español: **el Clérigo** (Cleric), **el Guerrero** (Fighter), **el Explorador** (Ranger), **el Ladrón** (Thief) y **el Mago** (Wizard) (D-08). Después: niveles, progresión y reserva. |
+| Fatiga (D2) | Desde el turno 40, 1 de daño fijo al comienzo de cada turno, multiplicado si el mercado está agotado (D-17, D-18) | Daño creciente |
+| Temporizador (D8) | Con otra forma: partida con tiempo por turno (40 s, 1 min o 3 min) o partida libre, sin límite por turno y con 48 horas como máximo (D-09). No es el reloj por jugador del digital. | Reloj por jugador |
+| Interfaz | Habilidades automáticas (salvo los sacrificios, siempre manuales: D-24), avisos antes de terminar el turno y confirmación automática de la única opción | Botón de jugar todo (D9 lo menciona; no está en el diseño) |
+| Deshacer (D10) | Entra en el MVP, hasta el último punto sin retorno del turno: comprar de la fila, robar, revelar, barajar o usar el azar (D-29). Comprar una gema de fuego se puede deshacer. | — |
+| Registro | Registro exacto de cada turno y repetición del turno del rival (D-28) | — |
 
 ## 5. Preguntas abiertas
 
 1. ~~D11, tienda reducida~~: resuelto, la fila tiene 5 cartas.
 2. ~~Mazo del MVP~~: resuelto, se usa el genérico. Para la etapa de clases queda abierto si se parte de las cartas físicas o de las versiones digitales, que no están documentadas públicamente.
-3. ¿Se usa el mismo número de turno para la fatiga (40) y cuánto daño hace? La fuente oficial no da la cantidad de daño.
+3. ~~Turno y daño de la fatiga~~: resuelto, desde el turno 40 con 1 de daño fijo (D-18). La fuente oficial no da la cantidad de daño del juego digital; el valor del proyecto es una decisión propia.
+4. D3: el momento exacto del descarte en el turno propio está propuesto en `criterios/huecos-de-reglas.md` (P-04), pendiente del humano.
 
 ## Fuentes
 
