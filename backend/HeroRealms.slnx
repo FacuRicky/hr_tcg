@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Ai/Ai.csproj" />
+  <Project Path="Protocol/Protocol.csproj" />
+  <Project Path="Rules/Rules.csproj" />
+  <Project Path="Server/Server.csproj" />
+  <Project Path="Sim/Sim.csproj" />
+</Solution>
