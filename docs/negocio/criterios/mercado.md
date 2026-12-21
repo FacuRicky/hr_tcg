@@ -1,6 +1,8 @@
 # Criterios: mercado, compras y mercado agotado
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v2 (T-005, revisado con H-11: CA-314 juega toda la mano antes de atacar). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+
+Comprar sí se puede con cartas en la mano; atacar no (H-11). Los ataques de CA-309 a CA-314 se hacen con la mano ya jugada.
 
 ## Compras
 
@@ -104,7 +106,7 @@ Secuencia común: S6, turno 39 de Ana (5 G, 4 C), FILA-Z con 1 carta en el mazo 
 ### CA-314 Combate multiplicado por x3
 
 - Cubre: CL-19, DR-06, DR-31
-- Dado S6, turno 41 de Ana: la fatiga le hace 3 (24 → 21); Ana juega Shortsword (2 C) y Bruno tiene en juego Rasmus (def 5) sin guardias
+- Dado S6, turno 41 de Ana: la fatiga le hace 3 (24 → 21); Ana juega toda su mano (4 G y 2 C, como en CA-315), porque no puede atacar con cartas en la mano (H-11), y Bruno tiene en juego Rasmus (def 5) sin guardias
 - Cuando Ana ataca a Rasmus con 2 C
 - Entonces Rasmus recibe 6 de daño, que supera su defensa: queda aturdido y va al descarte de Bruno.
 

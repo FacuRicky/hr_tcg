@@ -1,6 +1,8 @@
 # Criterios: combate, aturdir y guardias
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S2 salvo que se indique otra. En S2, tras jugar su mano, Ana tiene 2 G y 10 C; Bruno tiene 25 de vida y en juego Orc Grunt (guardia, def 3), Man-at-Arms (guardia, def 4) y Wolf Shaman (def 4), preparados.
+Estado: v2 (T-005, revisado con H-11). Datos: `00-datos-de-ejemplo.md`, situación S2 salvo que se indique otra. En S2, tras jugar su mano, Ana tiene 2 G y 10 C; Bruno tiene 25 de vida y en juego Orc Grunt (guardia, def 3), Man-at-Arms (guardia, def 4) y Wolf Shaman (def 4), preparados.
+
+En todos los criterios de este archivo Ana ya jugó toda su mano antes de atacar, incluidas las cartas de prueba de S2-PR y la carta robada por Fire Bomb en S2-FB, porque no se puede atacar con cartas en la mano (H-11, CA-146). Revisados uno por uno: ninguno ataca con cartas en la mano.
 
 El multiplicador de daño por mercado agotado está en `mercado.md` (CA-309 a CA-316).
 
@@ -60,7 +62,7 @@ El multiplicador de daño por mercado agotado está en `mercado.md` (CA-309 a CA
 - Cubre: DR-34, DR-32
 - Dado S2-FB (Ana juega Fire Bomb)
 - Cuando se resuelve "aturde a un campeón objetivo"
-- Entonces Ana solo puede elegir Orc Grunt o Man-at-Arms (no Wolf Shaman ni su Tithe Priest). Si elige Man-at-Arms, queda aturdido sin gastar combate: Ana sigue con 11 C. Fire Bomb roba además el Gold de arriba de su mazo.
+- Entonces Ana solo puede elegir Orc Grunt o Man-at-Arms (no Wolf Shaman ni su Tithe Priest). Si elige Man-at-Arms, queda aturdido sin gastar combate: Ana sigue con 11 C. Fire Bomb roba además el Gold de arriba de su mazo, que Ana debe jugar antes de atacar (H-11).
 
 ### CA-209 Un efecto sin objetivo ignora a los guardias
 

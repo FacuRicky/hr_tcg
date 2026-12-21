@@ -112,4 +112,4 @@ Criterios usados:
 
 - Los subtipos (Spell, Curse, Assassin, Elf, Wolf, Orc, Rogue...) también se mostrarán en español; se proponen cuando una carta los use en sus reglas (en el set base ninguna carta los busca).
 - Las cartas de prueba de los criterios (PRUEBA-Terremoto, PRUEBA-Emboscada) no se traducen: no son contenido del juego.
-- La marca oculta "orden importa" de cada carta (H-5) está en `cartas-orden-importa.md`.
+- La marca oculta "orden importa" de cada carta (H-13) está en `cartas-orden-importa.md`.

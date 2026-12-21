@@ -1,6 +1,6 @@
 # Datos de ejemplo de los criterios de aceptación
 
-Estado: v2 (T-005, revisado con H-1 a H-7; se agregan las convenciones de la mano y la variante S9-G). Dueño: agente Negocio.
+Estado: v3 (T-005, revisado con H-8 a H-13; se agregan las variantes S1-TO con la marca, S3-W, S4-W y S7-DT). Dueño: agente Negocio.
 
 Todos los criterios de `docs/negocio/criterios/` usan estos datos. Cada resultado de un criterio está calculado a partir de una situación de este archivo. Si se cambia un dato aquí, hay que recalcular los criterios que lo usan (la columna "Usada en" lo indica).
 
@@ -12,8 +12,8 @@ Convenciones:
 - Los guardias marcados con (?) en la referencia no se usan como guardias en estos datos.
 - "Fila" lista las posiciones 1 a 5, de izquierda a derecha.
 - La mano se lista en su orden, que es el que usa el botón "Jugar todas" (H-2). Las cartas robadas durante el turno se agregan al final (P-16).
-- Todos los jugadores juegan toda su mano antes de terminar el turno (H-2). Los gastos y sacrificios solo se usan cuando el criterio lo dice (H-4); los aliados se aplican solos (H-7).
-- **Marca "orden importa"** (H-5) entre las cartas de 1.1: la llevan por decisión del humano Fire Gem, Influence y Fire Bomb (sacrificio); se proponen Rally the Troops, Command, Bribe, Death Threat, Deception, Rasmus y Death Touch; Dark Energy, Orc Grunt, Rayla y Hit Job quedan a decidir, propuestas sin marca. Las demás no la llevan. Lista completa: `../cartas-orden-importa.md`.
+- Todos los jugadores juegan toda su mano antes de terminar el turno (H-2) y antes de atacar (H-11). Los gastos y autosacrificios solo se usan cuando el criterio lo dice (H-8); los aliados se aplican solos (H-7).
+- **Marca "orden importa"** (H-13) entre las cartas de 1.1: solo la lleva Death Touch, porque sacrifica otra carta (H-12). Fire Gem, Influence y Fire Bomb (autosacrificio) y las demás no la llevan (I-2). Lista completa: `../cartas-orden-importa.md`.
 
 ## 1. Datos comunes
 
@@ -117,7 +117,7 @@ Turno 9, juega Ana. Partida con tiempo, 1 minuto. Multiplicador x1.
 
 Mercado: FILA-A. Gemas: 12. Pila de sacrificio: 1 carta (Gold).
 
-Fire Gem lleva la marca "orden importa": con esta mano, "Jugar todas" está deshabilitado hasta que Ana juegue Fire Gem a mano (CA-138, CA-139).
+Ninguna carta de esta mano lleva la marca "orden importa": "Jugar todas" juega las cinco (CA-138).
 
 Valores calculados (si Ana hace todo): Gold y Ruby dan 3 G; Profit da 2 G y su aliado 4 C (Street Thug es del Guild); Fire Gem da 2 G y, sacrificada, 3 C; Street Thug da 1 G o 2 C; Tithe Priest da 1 G o 2 V (2 campeones en juego). Según lo que elija en los dos gastos, el turno da una de estas cuatro combinaciones:
 
@@ -128,7 +128,7 @@ Valores calculados (si Ana hace todo): Gold y Ruby dan 3 G; Profit da 2 G y su a
 | +1 G | +2 V | 8 G, 7 C, 2 V |
 | +1 G | +1 G | 9 G, 7 C |
 
-Variantes: **S1-DT** (Death Threat en lugar de Ruby), **S1-TO** (Death Touch en lugar de Gold).
+Variantes: **S1-DT** (Death Threat en lugar de Ruby), **S1-TO** (Death Touch en lugar de Gold: mano Death Touch, Ruby, Profit, Tithe Priest, Fire Gem; Death Touch lleva la marca, CA-139). En S1-TO, si Ana juega todo: Death Touch 2 C (sin aliado: no hay otra carta Necros suya en juego), Ruby 2 G, Profit 2 G y 4 C, Fire Gem 2 G: total 6 G y 6 C.
 
 ### S2 Combate y guardias
 
@@ -159,7 +159,7 @@ Turno 17, juega Ana. Multiplicador x1.
 
 Mercado: FILA-A. Gemas: 12. Si Ana juega todo: Bribe 3 G, Deception 2 G (y roba el Gold de arriba del mazo), Gold y Gold 2 G, Ruby 2 G, el Gold robado 1 G: total 10 G.
 
-Variante: **S3-SG** (pila de gemas en 0 y Fire Gem en la mano de Ana en lugar de Ruby).
+Variantes: **S3-SG** (pila de gemas en 0 y Fire Gem en la mano de Ana en lugar de Ruby), **S3-W** (Ana tiene además Wolf Shaman en juego, preparado; CA-816).
 
 ### S4 Descarte forzado
 
@@ -175,7 +175,7 @@ Partida con tiempo, 1 minuto. Turno 15, juega Ana; después, turno 16 de Bruno.
 
 Si Ana juega Spark y después Elven Curse: Spark 3 C, Elven Curse 6 C, aliado de Spark 2 C, aliado de Elven Curse 3 C: total 14 C y 3 G. Bruno queda con 2 descartes pendientes.
 
-Variante: **S4-V** (al final del turno 14 el mazo y el descarte de Bruno estaban vacíos: empieza el turno 16 con la mano vacía).
+Variantes: **S4-V** (al final del turno 14 el mazo y el descarte de Bruno estaban vacíos: empieza el turno 16 con la mano vacía), **S4-W** (Ana tiene Wolf Shaman en juego, preparado; Bruno no tiene campeones. Si Ana juega todo y usa el gasto de Wolf Shaman: Spark 3 C y su aliado 2 C, Elven Curse 6 C y su aliado 3 C, Wolf Shaman 2 C más 1 C por cada una de las 2 cartas Wild jugadas, y 3 G: total 3 G y 18 C; CA-148).
 
 ### S5 Fin de partida y tope de vida
 
@@ -221,7 +221,9 @@ Turno 11, juega Ana. Partida con tiempo, 1 minuto. Multiplicador x1.
 
 Mercado: FILA-A. Gemas: 12.
 
-Variantes: **S7-V** (mazo y descarte de Ana vacíos; el resto de sus cartas fueron sacrificadas antes), **S7-M** (mazo de Ana vacío y descarte de 8 cartas).
+Si Ana juega toda la mano en su orden (Fire Gem, Gold, Command, que roba Ruby, Shortsword, Gold y el Ruby robado): 8 G, 5 C y vida 44.
+
+Variantes: **S7-V** (mazo y descarte de Ana vacíos; el resto de sus cartas fueron sacrificadas antes), **S7-M** (mazo de Ana vacío y descarte de 8 cartas), **S7-DT** (mazo de Ana: Death Touch, Gold, Dagger, en lugar de Ruby, Gold, Dagger; CA-150).
 
 ### S8 Partida libre
 
@@ -242,4 +244,4 @@ Turno 8, juega la IA (en el lugar de Bruno). Multiplicador x1. Mercado: FILA-A. 
 
 Si la IA juega todo: Gold 1 G, Ruby 2 G, Influence 3 G, Shortsword 2 C, Elven Curse 6 C: total 6 G y 8 C. Elven Curse no tiene aliado (no hay otra carta Wild de la IA en juego).
 
-Variantes: **S9-E** (mano de la IA: Gold, Gold, Ruby, Influence, Shortsword: total 7 G y 2 C), **S9-G** (mano de la IA: Gold, Ruby, Influence, Street Thug, Elven Curse: 6 G y 6 C de las cartas, más el gasto de Street Thug, +1 G o +2 C).
+Variantes: **S9-E** (mano de la IA: Gold, Gold, Ruby, Influence, Shortsword: total 7 G y 2 C), **S9-G** (mano de la IA: Gold, Ruby, Influence, Street Thug, Elven Curse: 6 G y 6 C de las cartas, más el gasto de Street Thug, +1 G o +2 C), **S9-DT** (mano de la IA: Death Touch, Ruby, Influence, Shortsword, Elven Curse: 5 G y 12 C, con el aliado de Death Touch que se habilita al entrar Influence; CA-616).

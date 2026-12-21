@@ -10,7 +10,7 @@ En S8 la partida se creó el 2026-03-01 a las 10:00 UTC y vence el 2026-03-03 a 
 
 - Cubre: RF-09b, CL-21, CL-14
 - Dado S8, el 2026-03-02 a las 21:00 UTC, con el juego de Bruno cerrado
-- Cuando Ana juega su turno 13, ataca a Bruno con 5 y termina el turno
+- Cuando Ana juega su turno 13, juega toda su mano, ataca a Bruno con 5 y termina el turno
 - Entonces en el juego de Ana Bruno queda con 23 de vida, el turno pasa a Bruno y la partida muestra que hay un movimiento pendiente de envío. No hay pausa, cuenta atrás ni aviso de abandono.
 
 ### CA-702 Entrega del movimiento y repetición
