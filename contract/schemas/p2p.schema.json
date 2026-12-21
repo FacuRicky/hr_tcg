@@ -12,6 +12,8 @@
     { "$ref": "#/$defs/hello" },
     { "$ref": "#/$defs/turn" },
     { "$ref": "#/$defs/turnAck" },
+    { "$ref": "#/$defs/catchUp" },
+    { "$ref": "#/$defs/catchUpAck" },
     { "$ref": "#/$defs/surrender" },
     { "$ref": "#/$defs/surrenderAck" },
     { "$ref": "#/$defs/syncState" },
@@ -46,6 +48,38 @@
         }
       },
       "additionalProperties": false
+    },
+    "turnMark": {
+      "description": "Identificador de un turno terminado (D-70): su número y la huella del estado público al final de ese turno (sección 12 del README). turnNumber 0 es el estado inicial de la creación.",
+      "type": "object",
+      "required": ["turnNumber", "publicHash"],
+      "properties": {
+        "turnNumber": { "type": "integer", "minimum": 0 },
+        "publicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" }
+      },
+      "additionalProperties": false
+    },
+    "turnRecordFields": {
+      "description": "Campos del registro de un turno terminado, en la versión para el rival (ADR 002, sección 3.3): robos y rebarajados solo como cantidad; las cartas que pasan a una zona pública, con su identidad. Sin cierre propio: lo cierran turnRecord y el payload de p2p.turn.",
+      "type": "object",
+      "required": ["turnNumber", "seat", "endedAtUtc", "prevPublicHash", "publicHash", "events"],
+      "properties": {
+        "turnNumber": { "type": "integer", "minimum": 1 },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "endedAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+        "prevPublicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+        "publicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "events.schema.json#/$defs/event" }
+        }
+      }
+    },
+    "turnRecord": {
+      "description": "Registro de un turno guardado en la copia local y enviado en p2p.catchUp. Cada copia guarda los de la última ronda (D-70).",
+      "$ref": "#/$defs/turnRecordFields",
+      "unevaluatedProperties": false
     },
     "join": {
       "description": "p2p.join: el invitado se une a la creación de una partida libre con el token de la invitación (mode free). Mismas reglas que c2s.join: primer mensaje, plazo de 10 s, un solo uso.",
@@ -187,19 +221,30 @@
       "required": ["correlationId"]
     },
     "hello": {
-      "description": "p2p.hello: primer mensaje de cada sesión después de la creación. El invitado lo envía con su credencial de partida; el creador responde con otro p2p.hello sin credencial. Con los dos estados, el que tiene movimientos pendientes los envía y, si las copias no coinciden, la más nueva envía p2p.syncState (D-57).",
+      "description": "p2p.hello: primer mensaje de cada sesión después de la creación. El invitado lo envía con su credencial de partida; el creador responde con otro p2p.hello sin credencial. Con los dos estados se compara el último turno en común (contract/README.md, sección 10.6, D-70): si coincide y una copia va atrás como mucho una ronda, la otra envía p2p.catchUp; si no coincide o el atraso es mayor, la copia más nueva envía p2p.syncState (D-57).",
       "$ref": "common.schema.json#/$defs/envelope",
       "properties": {
         "type": { "const": "p2p.hello" },
         "payload": {
           "type": "object",
-          "required": ["matchId", "playerId", "copy", "pendingOutgoing"],
+          "required": ["matchId", "playerId", "copy", "lastTurns", "pendingOutgoing"],
           "properties": {
             "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
             "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
             "matchCredential": { "$ref": "common.schema.json#/$defs/secret256" },
             "copy": { "$ref": "#/$defs/copyStatus" },
-            "pendingOutgoing": { "type": "integer", "minimum": 0 }
+            "lastTurns": {
+              "description": "Marcas de los estados que la copia puede reconstruir, de la más antigua a la más reciente: la base anterior al registro más antiguo que guarda y una por cada registro guardado (como mucho los 2 de la última ronda en 1 contra 1). La última es copy.lastTurnNumber con copy.publicHash. Después de la creación, solo la marca del turno 0.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": { "$ref": "#/$defs/turnMark" }
+            },
+            "pendingOutgoing": {
+              "description": "Movimientos propios sin acuse (turnos y rendición). Informativo: qué turnos faltan lo decide lastTurns.",
+              "type": "integer",
+              "minimum": 0
+            }
           },
           "additionalProperties": false
         }
@@ -211,27 +256,17 @@
       "properties": {
         "type": { "const": "p2p.turn" },
         "payload": {
-          "type": "object",
-          "required": ["matchId", "turnNumber", "seat", "endedAtUtc", "prevPublicHash", "publicHash", "events"],
+          "$ref": "#/$defs/turnRecordFields",
+          "required": ["matchId"],
           "properties": {
-            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
-            "turnNumber": { "type": "integer", "minimum": 1 },
-            "seat": { "$ref": "common.schema.json#/$defs/seat" },
-            "endedAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
-            "prevPublicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
-            "publicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
-            "events": {
-              "type": "array",
-              "minItems": 1,
-              "items": { "$ref": "events.schema.json#/$defs/event" }
-            }
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" }
           },
-          "additionalProperties": false
+          "unevaluatedProperties": false
         }
       }
     },
     "turnAck": {
-      "description": "p2p.turnAck: respuesta a p2p.turn. El receptor comprueba en este orden (ADR 002, sección 3.4): 1) turnNumber ya aplicado: repite el acuse que dio; 2) plazo de 48 horas con su reloj: outOfTime, no lo aplica y no cuenta (D-48, error turn-out-of-time); 3) turnNumber distinto del siguiente esperado: outOfOrder, no lo aplica (turn-out-of-order); 4) prevPublicHash distinto de la huella de su copia: diverged, no lo aplica (previous-hash-mismatch); 5) algún evento no es legal en su copia: diverged, no lo aplica (illegal-turn); 6) lo aplica y calcula la huella: applied si coincide con publicHash; si no, diverged con el turno aplicado y sin error. Con diverged se resuelve con la copia más nueva (D-57): si no lo aplicó, gana la del remitente (tiene un turno más).",
+      "description": "p2p.turnAck: respuesta a p2p.turn. El receptor comprueba en este orden (ADR 002, sección 3.4): 1) turnNumber ya aplicado: repite el acuse que dio; 2) plazo de 48 horas con su reloj: outOfTime, no lo aplica y no cuenta (D-48, error turn-out-of-time); 3) turnNumber distinto del siguiente esperado: outOfOrder, no lo aplica (turn-out-of-order); con copy, el remitente compara el último turno en común y sigue con p2p.catchUp o p2p.syncState (README, sección 10.6, D-70); 4) prevPublicHash distinto de la huella de su copia: diverged, no lo aplica (previous-hash-mismatch); 5) algún evento no es legal en su copia: diverged, no lo aplica (illegal-turn); 6) lo aplica y calcula la huella: applied si coincide con publicHash; si no, diverged con el turno aplicado y sin error. Con diverged se resuelve con la copia más nueva (D-57): si no lo aplicó, gana la del remitente (tiene un turno más).",
       "$ref": "common.schema.json#/$defs/envelope",
       "properties": {
         "type": { "const": "p2p.turnAck" },
@@ -252,6 +287,64 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "catchUp": {
+      "description": "p2p.catchUp: reproducción de turnos (D-70, README sección 10.6). La copia que va adelante envía los registros que le faltan a la otra, desde el último turno en común (from) hasta su copy.lastTurnNumber, en orden. Como mucho una ronda: 2 registros en 1 contra 1. Cada registro solo trae lo jugado y lo revelado; nadie toca la mano ni el mazo del otro. Hasta recibir el p2p.catchUpAck, quien lo envió no envía ningún p2p.turn. correlationId: el p2p.hello o el p2p.turnAck que mostró el atraso.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.catchUp" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "from", "records"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "from": {
+              "description": "Último turno en común: tiene que ser el copy.lastTurnNumber y el copy.publicHash del receptor. El prevPublicHash del primer registro es from.publicHash.",
+              "$ref": "#/$defs/turnMark"
+            },
+            "records": {
+              "description": "Registros de los turnos from.turnNumber + 1 en adelante, consecutivos y en orden.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": { "$ref": "#/$defs/turnRecord" }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "catchUpAck": {
+      "description": "p2p.catchUpAck: respuesta a p2p.catchUp. El receptor aplica los registros en orden con las comprobaciones de p2p.turnAck (README, sección 10.6) y se detiene en el primero que falla, sin aplicarlo ni aplicar los siguientes; los ya aplicados se quedan. applied: aplicó todos y la huella final coincide. diverged: un registro no se aplicó (error previous-hash-mismatch, illegal-turn o turn-out-of-order) o se aplicó con una huella distinta (sin error); se pasa al respaldo D-57 y gana siempre la copia que envió los registros, que manda p2p.syncState (D-73). outOfTime: un registro del rival no entregado llegó después de las 48 horas (turn-out-of-time); no cuenta (D-48). Un turno ya entregado no se vuelve a comprobar contra el plazo. appliedThroughTurnNumber: último turno aplicado (from.turnNumber si no aplicó ninguno); los turnos hasta él quedan entregados y el remitente actualiza ahí su último estado sincronizado.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.catchUpAck" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "status", "appliedThroughTurnNumber", "copy"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "status": { "type": "string", "enum": ["applied", "diverged", "outOfTime"] },
+            "appliedThroughTurnNumber": { "type": "integer", "minimum": 0 },
+            "copy": {
+              "description": "Estado de la copia del receptor después de procesar los registros.",
+              "$ref": "#/$defs/copyStatus"
+            },
+            "error": {
+              "description": "Motivo cuando un registro no se aplicó. Se omite con applied y con diverged por huella final distinta.",
+              "$ref": "common.schema.json#/$defs/problem"
+            }
+          },
+          "additionalProperties": false,
+          "if": {
+            "type": "object",
+            "properties": { "status": { "const": "outOfTime" } }
+          },
+          "then": { "type": "object", "required": ["error"] }
         }
       },
       "required": ["correlationId"]
@@ -295,7 +388,7 @@
       "required": ["correlationId"]
     },
     "syncState": {
-      "description": "p2p.syncState: la copia más nueva pisa a la otra (D-57). Envía la proyección pública de su estado al final de copy.lastTurnNumber. El receptor toma de ella lo público común y conserva su mano y su mazo; el algoritmo está en contract/README.md, sección 10.5 (D-67).",
+      "description": "p2p.syncState: respaldo de la reproducción de turnos (D-70): la copia más nueva pisa a la otra (D-57). Envía la proyección pública de su estado al final de copy.lastTurnNumber. El receptor toma de ella lo público común y conserva su mano y su mazo; el algoritmo está en contract/README.md, sección 10.5 (D-67).",
       "$ref": "common.schema.json#/$defs/envelope",
       "properties": {
         "type": { "const": "p2p.syncState" },
@@ -360,7 +453,7 @@
       "required": ["correlationId"]
     },
     "syncCorrection": {
-      "description": "Una corrección de la sección 10.5. removed: la instancia se quita de la zona indicada (de la fila se quita dejando el hueco en null; si la zona la tiene dos veces, se quita la última aparición). addedToOwnerDiscard: una carta propia del receptor que en su copia estaba en una zona pública y la proyección no tiene en ninguna; va al final del descarte del receptor.",
+      "description": "Una corrección de la sección 10.5. removed: la instancia se quita de la zona indicada (de la fila se quita dejando el hueco en null; si la zona la tiene dos veces, se quita la última aparición). addedToOwnerDiscard: una carta propia del receptor que en su copia estaba en una zona pública y la proyección no tiene en ninguna; va al final del descarte del receptor. Si la copia ganadora tiene esa instancia en su propia mano o su mazo, no la aplica y los dos juegos marcan copiesDiverged con unresolved true (README, sección 10.5).",
       "oneOf": [
         {
           "type": "object",

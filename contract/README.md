@@ -1,6 +1,6 @@
 # Contrato v1
 
-Estado: v1.0.0 (T-007, parte 2, con las correcciones de la ronda 1 de revisión). Cierra DA-05 del ADR 001. Dueño: agente Arquitecto. Backend y Frontend implementan contra este contrato y no lo modifican; si necesitan un cambio, lo piden por escrito (`@arquitecto: petición` en `docs/03-tareas.md`).
+Estado: v1.1.0 (T-007b: reproducción de turnos en la partida libre, D-70 y D-73). Base: v1.0.0 de T-007. Cierra DA-05 del ADR 001. Dueño: agente Arquitecto. Backend y Frontend implementan contra este contrato y no lo modifican; si necesitan un cambio, lo piden por escrito (`@arquitecto: petición` en `docs/03-tareas.md`).
 
 Fuentes: `docs/02-diseno-solucion.md` (secciones 7 y 8), `docs/adr/001-stack-y-arquitectura.md` y `docs/adr/002-sincronizacion-partida-libre.md`.
 
@@ -55,7 +55,7 @@ Opciones descartadas:
 | `examples/config/*.json` | Configuración con tiempo y libre; contra `config.schema.json`. |
 | `examples/invitation/*.json` | Invitación decodificada; contra `invitation.schema.json`. |
 | `examples/result/*.json` | Resultados; contra `result.schema.json`. |
-| `examples/invalid/messages/*.json` | Mensajes que **deben fallar** contra `message.schema.json`: una definición pública con `orderMatters` y una vista con un campo extra (sección 13). |
+| `examples/invalid/messages/*.json` | Mensajes que **deben fallar** contra `message.schema.json`: una definición pública con `orderMatters`, una vista con un campo extra y una reproducción de turnos de más de una ronda (sección 13). |
 | `examples/invalid/cards/*.json` | Archivo de cartas que **debe fallar** contra `cards.schema.json`: una carta `test-` en un archivo con `testOnly: false`. |
 
 Los `$id` usan la base `https://github.com/FacuRicky/hr_tcg/contract/v1/`. Es solo un identificador: nada se descarga de esa dirección, y los `$ref` relativos se resuelven entre los archivos locales.
@@ -140,9 +140,11 @@ Convenciones:
 | `p2p.seedContribution` | Invitado | Aporte `b` a la semilla del mercado. | `p2p.seedReveal` |
 | `p2p.seedReveal` | Creador | Revela el aporte `a`; semilla = SHA-256(`a` ‖ `b`). | `p2p.createConfirmed` o `p2p.error` |
 | `p2p.createConfirmed` | Invitado | Huella del estado público inicial. | — (si no coincide, `p2p.error`) |
-| `p2p.hello` | Los dos | Primer mensaje de cada sesión: estado de la copia y pendientes. | `p2p.hello` del creador |
+| `p2p.hello` | Los dos | Primer mensaje de cada sesión: estado de la copia, marcas de los últimos turnos (`lastTurns`) y pendientes. | `p2p.hello` del creador; después `p2p.catchUp` o `p2p.syncState` si hace falta (sección 10.6) |
 | `p2p.turn` | El que jugó | Registro del turno con lo revelado y las huellas. | `p2p.turnAck` |
-| `p2p.turnAck` | El que recibió | `applied`, `diverged`, `outOfTime` u `outOfOrder`, con el estado de su copia. Con `prevPublicHash` distinto del suyo: `diverged`, sin aplicar el turno (`previous-hash-mismatch`). Orden de las comprobaciones en la sección 10.4. | — o `p2p.syncState` |
+| `p2p.turnAck` | El que recibió | `applied`, `diverged`, `outOfTime` u `outOfOrder`, con el estado de su copia. Con `prevPublicHash` distinto del suyo: `diverged`, sin aplicar el turno (`previous-hash-mismatch`). Orden de las comprobaciones en la sección 10.4. | —, `p2p.catchUp` (`outOfOrder` con atraso de una ronda como mucho) o `p2p.syncState` |
+| `p2p.catchUp` | La copia que va adelante | Reproducción de turnos: los registros que le faltan a la otra desde el último turno en común, como mucho una ronda (D-70). Hasta el acuse, quien lo envió no envía `p2p.turn`. | `p2p.catchUpAck` |
+| `p2p.catchUpAck` | La copia que iba atrás | `applied`, `diverged` u `outOfTime`, hasta qué turno aplicó y el estado de su copia. Los turnos hasta `appliedThroughTurnNumber` quedan entregados. Con `diverged` gana la copia que envió los registros (D-73). | — o `p2p.syncState` |
 | `p2p.surrender` | El que se rinde | Rendición, también como movimiento pendiente. | `p2p.surrenderAck` |
 | `p2p.surrenderAck` | El otro | Rendición registrada. | — |
 | `p2p.syncState` | La copia más nueva | Proyección pública completa para pisar la otra copia. | `p2p.syncAck` |
@@ -192,10 +194,10 @@ Formato único (`common.schema.json#/$defs/problem`), inspirado en RFC 9457: `co
 | `unknown-match` | No se conoce esa partida. | `p2p.*` con un `matchId` que no está en la lista de partidas en curso. |
 | `invalid-match-credential` | No se pudo reconectar con la partida libre. | Credencial de partida inválida en `p2p.hello`. |
 | `seed-commitment-mismatch` | La creación de la partida falló. | El aporte revelado no coincide con su compromiso, o la huella inicial no coincide. |
-| `turn-out-of-order` | Turno fuera de orden. | `p2p.turn` que no es el siguiente esperado. |
+| `turn-out-of-order` | Turno fuera de orden. | `p2p.turn` que no es el siguiente esperado, o `p2p.catchUp` cuyo `from` no es el último turno de la copia del receptor o con registros no consecutivos. |
 | `turn-out-of-time` | El turno llegó tarde. | `p2p.turn` entregado después de las 48 horas (D-48). |
-| `previous-hash-mismatch` | Las copias de la partida no coinciden. | `prevPublicHash` de un `p2p.turn` distinto de la huella de la copia del receptor; el turno no se aplica (sección 10.4). |
-| `illegal-turn` | El turno del rival no es válido en tu copia. | Un evento de `p2p.turn` no es legal con lo que sabe el receptor (ADR 002, sección 3.4). |
+| `previous-hash-mismatch` | Las copias de la partida no coinciden. | `prevPublicHash` de un `p2p.turn` distinto de la huella de la copia del receptor; el turno no se aplica (sección 10.4). También en `p2p.catchUp`: `from.publicHash` distinto de la huella del receptor o registros mal encadenados (el `prevPublicHash` de uno no es el `publicHash` del anterior); no se aplica ninguno (sección 10.6). |
+| `illegal-turn` | El turno del rival no es válido en tu copia. | Un evento de `p2p.turn` o de un registro de `p2p.catchUp` no es legal con lo que sabe el receptor (ADR 002, sección 3.4). En la reproducción de un turno propio, también si una carta revelada no está en la zona privada que dice el registro (sección 10.6). |
 | `internal-error` | Error interno. | Fallo inesperado. El estado no cambia. |
 
 Ni `title` ni `detail` contienen tokens, credenciales, aportes a la semilla ni información oculta.
@@ -266,9 +268,9 @@ El esquema cierra los objetos, pero no puede comprobar quién recibe qué. Estas
 ### 10.4 Partida libre
 
 1. **Creación.** `p2p.join`, `p2p.createOffer`, `p2p.seedContribution`, `p2p.seedReveal` y `p2p.createConfirmed`. Los dos guardan la copia local con la configuración, la fecha de creación y el contenido completo de los datos de cartas (D-59).
-2. **Cada sesión.** El invitado se conecta a la dirección guardada (que puede editar si cambió, D-60) y envía `p2p.hello` con la credencial de partida; el creador responde con su `p2p.hello`.
-3. **Pendientes.** El que tiene turnos pendientes los envía en orden con `p2p.turn`; el receptor responde `p2p.turnAck`. El receptor comprueba en este orden: 1) si ya aplicó ese `turnNumber`, repite su acuse; 2) si pasaron las 48 horas con su reloj, `outOfTime` (`turn-out-of-time`), sin aplicar; 3) si no es el turno siguiente, `outOfOrder` (`turn-out-of-order`), sin aplicar; 4) si `prevPublicHash` no es la huella de su copia, `diverged` (`previous-hash-mismatch`), sin aplicar; 5) si un evento no es legal en su copia, `diverged` (`illegal-turn`), sin aplicar; 6) lo aplica: `applied` si la huella coincide con `publicHash`, y si no, `diverged` sin error.
-4. **Copias distintas (D-57).** Si `turnAck.status` es `diverged`, o si en `p2p.hello` las dos copias tienen el mismo `lastTurnNumber` con huellas distintas, gana la copia más nueva: mayor `lastTurnNumber`; si empatan, `updatedAtUtc` más reciente; si también empatan, la del creador (D-67). Si el receptor no aplicó el turno (pasos 4 y 5), tiene un turno menos y gana la del remitente. La ganadora envía `p2p.syncState` y la otra responde `p2p.syncAck` (sección 10.5). Los dos juegos agregan un evento `copiesDiverged` al registro para avisar. No hay bloqueo.
+2. **Cada sesión.** El invitado se conecta a la dirección guardada (que puede editar si cambió, D-60) y envía `p2p.hello` con la credencial de partida; el creador responde con su `p2p.hello`. Con los dos `hello`, los juegos comparan el último turno en común y, si una copia va atrás, se ponen al día con la reproducción de turnos (sección 10.6). Los turnos pendientes viajan así, en un `p2p.catchUp`.
+3. **Turno con los dos conectados.** Al terminar un turno con el otro juego conectado, se envía con `p2p.turn`; el receptor responde `p2p.turnAck`. Si responde `outOfOrder`, el remitente compara el último turno en común con el `copy` del acuse y sigue con la sección 10.6. El receptor comprueba en este orden: 1) si ya aplicó ese `turnNumber`, repite su acuse; 2) si pasaron las 48 horas con su reloj, `outOfTime` (`turn-out-of-time`), sin aplicar; 3) si no es el turno siguiente, `outOfOrder` (`turn-out-of-order`), sin aplicar; 4) si `prevPublicHash` no es la huella de su copia, `diverged` (`previous-hash-mismatch`), sin aplicar; 5) si un evento no es legal en su copia, `diverged` (`illegal-turn`), sin aplicar; 6) lo aplica: `applied` si la huella coincide con `publicHash`, y si no, `diverged` sin error.
+4. **Copias distintas: respaldo (D-57).** Si `turnAck.status` o `catchUpAck.status` es `diverged`, o si la comparación de la sección 10.6 no encuentra un último turno en común que coincida (huellas distintas o atraso mayor que una ronda), gana la copia más nueva: mayor `lastTurnNumber`; si empatan, `updatedAtUtc` más reciente; si también empatan, la del creador (D-67). Si el receptor no aplicó el turno (pasos 4 y 5), tiene un turno menos y gana la del remitente. Excepción: si el `diverged` viene de un `p2p.catchUpAck`, gana siempre la copia que envió los registros (D-73, sección 10.6). La ganadora envía `p2p.syncState` y la otra responde `p2p.syncAck` (sección 10.5). Los dos juegos agregan un evento `copiesDiverged` al registro para avisar. No hay bloqueo.
 5. **Rendición (D-58).** `p2p.surrender` viaja como movimiento pendiente y cuenta como rendición aunque se entregue después de las 48 horas.
 6. **48 horas.** El receptor decide si un turno llegó a tiempo con su reloj (`turn-out-of-time`, D-48).
 
@@ -288,7 +290,7 @@ El receptor `R`:
    1. Si ya apareció antes en el recorrido: se quita (`duplicate`).
    2. Si es privada de `R`: se quita y sigue en la mano o el mazo de `S` (`inOwnerPrivateZone`).
    3. Si está en juego o en el descarte de `S` y no es una carta propia de `R`: se rechaza y se quita (`unknownInstance`). La carta no pasa a ninguna otra zona.
-   4. Si no: queda donde dice `P`.
+   4. Si no: queda donde dice `P`. También una carta propia de `R` que `P` pone en una zona pública del rival (por ejemplo, en juego del rival): se queda ahí y no cuenta como faltante en el paso 6.
 
    Quitar una carta de la fila deja el hueco en `null`; de cualquier otra zona, la saca de la lista sin cambiar el orden de las demás.
 6. **Cartas propias que faltan.** Las cartas propias de `R` que en `R` estaban en una zona pública de `S` (en juego por orden de entrada y después el descarte en su orden) y que después del paso 5 no están en ninguna zona pública van **al final del descarte de `S`**, en ese orden, sin daño ni estado gastado (`missingFromProjection`). Motivo: la mano y el mazo no se tocan (lo privado lo decide su dueño y ninguna posición del mazo sería comprobable por el rival), el descarte es público y así las dos copias ven lo mismo, y la carta no se pierde.
@@ -296,11 +298,36 @@ El receptor `R`:
 
 La copia ganadora `G`, al recibir `p2p.syncAck`:
 
-1. Con `adjusted`, aplica `corrections` en orden a su copia (`removed`: quita la instancia de la zona y el asiento indicados, la última aparición si la zona la tiene dos veces, y en la fila deja `null`; `addedToOwnerDiscard`: agrega la carta al final del descarte de `S`) y fija el `handCount` y el `deckCount` de `S` con `ownerCounts`. Su propia mano y su propio mazo no cambian.
+1. Con `adjusted`, aplica `corrections` en orden a su copia (`removed`: quita la instancia de la zona y el asiento indicados, la última aparición si la zona la tiene dos veces, y en la fila deja `null`; `addedToOwnerDiscard`: agrega la carta al final del descarte de `S`) y fija el `handCount` y el `deckCount` de `S` con `ownerCounts`. Su propia mano y su propio mazo no cambian. Si un `addedToOwnerDiscard` nombra una instancia que `G` tiene en su propia mano o su mazo, **no lo aplica** (la carta no puede estar en los dos sitios y lo privado de `G` lo decide `G`), sigue con las demás correcciones y pasa directo al paso 3 con `unresolved: true`.
 2. Recalcula la huella. Si coincide con `copy.publicHash` del acuse, las copias quedan iguales y agrega `copiesDiverged` a su registro.
 3. Si no coincide, los dos juegos agregan `copiesDiverged` con `unresolved: true`, conservan su copia y no vuelven a pisar en esa sesión. El siguiente `p2p.hello` vuelve a detectar la diferencia y repite el proceso una vez. La partida no se bloquea (D-57).
 
-Las correcciones solo tocan zonas públicas, así que nunca revelan la mano ni el mazo de nadie: una carta que se quita por `inOwnerPrivateZone` ya la conocía `G`, y una que se agrega al descarte pasa a ser pública como cualquier descarte.
+Las correcciones solo tocan zonas públicas, así que nunca revelan la mano ni el mazo de nadie: una carta que se quita por `inOwnerPrivateZone` ya la conocía `G`, y una que se agrega al descarte pasa a ser pública como cualquier descarte. Una carta quitada por `unknownInstance` sale del juego en las dos copias (ADR 002, sección 3.9).
+
+### 10.6 Reproducción de turnos (mecanismo principal, D-70)
+
+La partida libre se desincroniza como mucho una ronda: 2 turnos en 1 contra 1. Cuando una copia va atrás dentro de ese margen, se pone al día aplicando con el motor los registros de los turnos que le faltan. La sección 10.5 queda como respaldo.
+
+**Qué guarda cada copia.** Los registros de los turnos de la última ronda (los 2 últimos turnos terminados, propios y del rival), cada uno en la versión para el rival (`turnRecord`) y con su identificador: número de turno y huella del estado público al final de ese turno (`turnMark`). Además, la marca de la base: el estado anterior al registro más antiguo (su huella es el `prevPublicHash` de ese registro). Al guardar un registro nuevo, se descarta el más antiguo. Ningún registro trae la mano, el orden del mazo ni la semilla de nadie.
+
+**Último turno en común.** Con los dos `p2p.hello` (o con el `copy` de un `p2p.turnAck` con `outOfOrder`), sea `A` la copia con mayor `lastTurnNumber` y `B` la otra, `t` el `lastTurnNumber` de `B` y `n` el de `A`:
+
+1. Si `n = t`: con la misma huella, las copias coinciden y no se hace nada; con huellas distintas, respaldo (sección 10.4, paso 4).
+2. Si `n - t` es mayor que 2 (más de una ronda), o `t` no está en los `lastTurns` de `A`, o está con otra huella: respaldo.
+3. Si no: `A` envía `p2p.catchUp` con `from` igual a la marca de `t` y los registros `t + 1` a `n`, en orden. Hasta recibir el `p2p.catchUpAck`, `A` no envía ningún `p2p.turn` (los turnos que juegue mientras tanto quedan pendientes).
+
+**El receptor `B`** (`p2p.catchUp`):
+
+1. Comprueba que `from` es su `copy.lastTurnNumber` con su `copy.publicHash`, y que los registros son consecutivos y encadenados (el `prevPublicHash` de cada uno es el `publicHash` del anterior; el del primero, `from.publicHash`). Si no: `diverged` con `turn-out-of-order` o `previous-hash-mismatch`, sin aplicar nada.
+2. Aplica cada registro en orden, con las comprobaciones de la sección 10.4, paso 3 (plazo de 48 horas con su reloj, legalidad y huella final). Un turno ya entregado no se vuelve a comprobar contra el plazo: no se comprueba en un registro propio ni en un registro del rival seguido de uno propio (`B` lo aplicó y lo acusó antes de jugar el suyo). Se detiene en el primero que falla, sin aplicarlo ni aplicar los siguientes; los ya aplicados se quedan.
+   - **Registro del rival:** igual que un `p2p.turn` (ADR 002, sección 3.4).
+   - **Registro propio** (solo con atraso de 2 turnos: los turnos alternan, así que uno de los dos es de `B`; pasa si `B` volvió a una copia guardada anterior). `B` lo reproduce con su propia mano, su mazo y su generador al final de `t`: cada carta que el registro revela tiene que ser la misma instancia en la zona privada que dice el registro, y los robos se repiten con el generador, así que salen iguales. Si una carta revelada no coincide: `illegal-turn`.
+3. Responde `p2p.catchUpAck`: `applied` si aplicó todos y la última huella coincide; `outOfTime` si un registro llegó después de las 48 horas (no cuenta, D-48); `diverged` en los demás casos. `appliedThroughTurnNumber` dice hasta qué turno llegó.
+4. Con `diverged`, se sigue con el respaldo y **gana siempre la copia `A`**, la que envió los registros, también si `B` aplicó todo y solo la huella final es distinta (decisión del humano, D-73: no se usa el desempate por fecha ni por creador). `A` envía `p2p.syncState` y `B` responde `p2p.syncAck` (sección 10.5).
+
+**Al recibir el `p2p.catchUpAck`** (`A`): con `applied` u `outOfTime`, los turnos hasta `appliedThroughTurnNumber` quedan **entregados** (ADR 002, sección 3.5) y `A` actualiza ahí su último estado sincronizado; con `diverged`, también los aplicados antes del que falló, y sigue el respaldo. Después `A` puede volver a enviar `p2p.turn`.
+
+**Propiedades.** Nadie toca la mano ni el mazo del otro: los registros solo traen lo jugado y lo revelado, y las cantidades salen de los eventos. Con los mismos registros y la misma base, las dos copias llegan a la misma huella (RNF-04). Los eventos de los turnos reproducidos son los del registro y sirven para la repetición del turno del rival (RF-27b). Un `p2p.catchUp` con más de 2 registros no cumple el esquema (`examples/invalid/messages/p2p-catch-up-mas-de-una-ronda.json`).
 
 ## 11. Datos de cartas
 
@@ -318,6 +345,7 @@ Ejemplos completos en `examples/cards/set-base-ejemplo.json`: Bruto orco (gasto 
 
 ## 12. Huellas
 
+- **Identificador de un turno** (`turnMark`, D-70): número de turno y huella del estado público al final de ese turno. Es lo que comparan los juegos para encontrar el último turno en común (sección 10.6).
 - **Huella del estado público**: SHA-256 de la serialización RFC 8785 (JCS) de la proyección pública (`public-projection.schema.json`), en hexadecimal en minúsculas. JCS fija el orden de las claves y el formato de los números; el orden de las listas lo fija la sección 4.
 - **Momento de cálculo.** Siempre sobre el estado al final de un turno: después de la fase de robo (DR-21) del turno que termina y antes del paso 1 de DR-07 del siguiente. En ese momento `turnNumber` es el del turno que terminó, `activeSeat` el asiento que lo jugó y `phase` vale `betweenTurns` (o `ended` si la partida terminó en ese turno). En la creación se calcula antes del turno 1, con `turnNumber: 0`, `activeSeat` igual al asiento que empieza y `phase: betweenTurns`. `p2p.turn.prevPublicHash` es la huella al final del turno anterior; `publicHash`, la del turno enviado; `copyStatus.publicHash` y la proyección de `p2p.syncState` corresponden a `lastTurnNumber`. Un turno a medio jugar nunca entra en la huella.
 - Sigue sirviendo con D-57: detecta que las copias no coinciden y deja el aviso en el registro (`copiesDiverged`).
@@ -331,7 +359,7 @@ Propuesta del Arquitecto. Las versiones exactas quedan **pendientes**: las fija 
   1. Cada esquema de `schemas/` compila en modo estricto, con todos los demás cargados como referencias.
   2. Cada archivo de `examples/messages/` valida contra `schemas/message.schema.json`.
   3. Cada archivo de `examples/cards/` valida contra `schemas/cards.schema.json`; `examples/config/` contra `config.schema.json`; `examples/invitation/` contra `invitation.schema.json`; `examples/result/` contra `result.schema.json`.
-  4. **Ejemplos negativos.** Cada archivo de `examples/invalid/messages/` debe **fallar** contra `message.schema.json`, y cada uno de `examples/invalid/cards/` contra `cards.schema.json`. El job falla si alguno valida. Con `ajv-cli` se usa `ajv test ... --invalid`. Cubren las reglas que el esquema sí puede comprobar: ninguna definición pública lleva `orderMatters` (`s2c-match-started-con-orden-importa.json`), la vista es un objeto cerrado (`s2c-update-vista-con-campo-extra.json`, con un campo `rngSeed`) y un archivo con `testOnly: false` no acepta cartas `test-` (`carta-de-prueba-en-archivo-normal.json`). Cada ejemplo negativo es una copia de uno válido con un solo cambio, para que falle por ese motivo y no por otro.
+  4. **Ejemplos negativos.** Cada archivo de `examples/invalid/messages/` debe **fallar** contra `message.schema.json`, y cada uno de `examples/invalid/cards/` contra `cards.schema.json`. El job falla si alguno valida. Con `ajv-cli` se usa `ajv test ... --invalid`. Cubren las reglas que el esquema sí puede comprobar: ninguna definición pública lleva `orderMatters` (`s2c-match-started-con-orden-importa.json`), la vista es un objeto cerrado (`s2c-update-vista-con-campo-extra.json`, con un campo `rngSeed`) , un archivo con `testOnly: false` no acepta cartas `test-` (`carta-de-prueba-en-archivo-normal.json`) y una reproducción de turnos no trae más de una ronda (`p2p-catch-up-mas-de-una-ronda.json`, 3 registros). Cada ejemplo negativo es una copia de uno válido con un solo cambio, para que falle por ese motivo y no por otro. En `p2p-catch-up-mas-de-una-ronda.json` el cambio es el mínimo para llegar a 3 registros: se agrega un tercer registro válido, encadenado con los anteriores.
 - Forma del comando (por grupo; la sesión principal ajusta la sintaxis exacta y quita de `-r` el esquema que va en `-s`):
 
 ```text
@@ -339,12 +367,13 @@ npx.cmd --yes ajv-cli@<versión pendiente> validate --spec=draft2020 --strict=tr
 ```
 
 - El job usa `paths: contract/**` y versiones exactas, nunca `latest`.
-- Si la comprobación `strictTypes` de `ajv` rechaza subesquemas que reciben el tipo por `$ref` (mensajes que heredan del sobre, eventos que heredan de `eventBase`), se desactiva solo esa comprobación. El detalle está en `docs/planes/T-007-arquitecto.md`.
+- **Decisión del humano (T-007b, D-71):** `contract-lint` corre con `strictTypes` y `strictRequired` desactivados (`--strict-types=false --strict-required=false` en `ajv-cli`; `strictTypes: false, strictRequired: false` con `Ajv2020`). Con esas dos comprobaciones activas la compilación falla porque las propiedades llegan por `$ref`, `allOf` o `if/then` (mensajes que heredan del sobre, eventos que heredan de `eventBase`, registros de turno que heredan de `turnRecordFields`), sin errores de contenido. El resto del modo estricto sigue activo. Versiones probadas por la sesión principal en T-007: `ajv` 8.20.0 y `ajv-formats` 3.0.1 (`docs/reviews/T-007.md`). Comandos en `docs/planes/T-007b-arquitecto.md`.
 
 ## 14. Versionado
 
 - `protocolVersion` es la versión mayor del protocolo. Como los objetos son cerrados, cualquier cambio en un mensaje sube `protocolVersion` y la versión de este documento.
 - Cambios en descripciones o ejemplos que no cambian lo que se acepta: solo sube la versión del documento (parche).
+- Excepción mientras no haya implementación: los cambios de mensajes suben solo la versión del documento y `protocolVersion` sigue en `1`. Así pasó de v1.0.0 a v1.1.0 con la reproducción de turnos (D-72). La excepción termina con el primer PR que agregue DTOs en `backend/Protocol/` o con la primera build entregada a un jugador, lo que pase antes. Desde ahí, todo cambio incompatible sube `protocolVersion`.
 - `schemaVersion` versiona por separado los documentos que se guardan en disco: resultado, proyección y archivo de cartas.
 - En la partida libre, si un jugador actualiza el juego y el protocolo cambió, la conexión se rechaza con `protocol-version-mismatch` hasta que los dos tengan la misma versión. Los datos de cartas no son problema: cada partida libre guarda los suyos (D-59).
 
@@ -357,4 +386,5 @@ Lo comprueban los tests de `backend/Tests/`:
 - Que `seq` sea consecutivo dentro de un turno y que `pointOfNoReturn` corresponda a DR-50 a DR-52.
 - Que los identificadores de carta de los mensajes existan en los datos de cartas.
 - Que `max` sea mayor o igual que `min` en elecciones y sacrificios.
+- Que la última marca de `p2p.hello.lastTurns` sea `copy.lastTurnNumber` con `copy.publicHash`, y que las marcas vayan de la más antigua a la más reciente.
 - La ida y vuelta de cada DTO de `backend/Protocol/` contra estos ejemplos (ADR 001, sección 5).
