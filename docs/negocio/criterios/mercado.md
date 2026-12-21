@@ -1,6 +1,6 @@
 # Criterios: mercado, compras y mercado agotado
 
-Estado: v2 (T-005, revisado con H-11: CA-314 juega toda la mano antes de atacar). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v2 (T-005, revisado con H-11: CA-314 juega toda la mano antes de atacar). Datos: `00-datos-de-ejemplo.md`. Las propuestas P-NN que citan los criterios están aprobadas por el humano en el cierre de T-005 (ver `huecos-de-reglas.md`).
 
 Comprar sí se puede con cartas en la mano; atacar no (H-11). Los ataques de CA-309 a CA-314 se hacen con la mano ya jugada.
 
@@ -48,21 +48,21 @@ Comprar sí se puede con cartas en la mano; atacar no (H-11). Los ataques de CA-
 - Cubre: DR-16, CL-15, D-05 (D5)
 - Dado S3
 - Cuando Ana juega Bribe (modificador: próxima acción encima del mazo), después Deception (2 G, roba Gold; modificador: próxima carta a la mano) y compra Spark (1)
-- Entonces Spark va a la mano de Ana, no encima del mazo: vale solo el modificador de Deception, el último activado. **Propuesta P-07:** si después compra Taxation (1), va al descarte: el modificador se consumió y el de Bribe no revive.
+- Entonces Spark va a la mano de Ana, no encima del mazo: vale solo el modificador de Deception, el último activado. Por P-07, si después compra Taxation (1), va al descarte: el modificador se consumió y el de Bribe no revive.
 
 ### CA-307 El último modificador no se aplica a la carta comprada
 
 - Cubre: DR-16, CL-15
 - Dado S3, y Ana juega primero Deception y después Bribe (vale el modificador de Bribe) y juega el resto de su mano (10 G)
 - Cuando compra Rayla (campeón, 4) y después Spark (acción, 1)
-- Entonces **Propuesta P-07:** Rayla va al descarte, porque Bribe solo afecta a acciones y el modificador de Deception no revive; el de Bribe sigue activo y Spark va encima del mazo. Reserva final 5 G.
+- Entonces (P-07) Rayla va al descarte, porque Bribe solo afecta a acciones y el modificador de Deception no revive; el de Bribe sigue activo y Spark va encima del mazo. Reserva final 5 G.
 
 ### CA-308 El modificador caduca al final del turno
 
 - Cubre: DR-16, DR-20
 - Dado S3, y Ana jugó toda su mano (H-2), en este orden: Gold, Gold, Ruby, Deception (roba el Gold de arriba del mazo), ese Gold y Bribe al final, así que el último modificador activado es el de Bribe; no compró nada
 - Cuando termina el turno y en su siguiente turno compra Spark
-- Entonces **Propuesta P-07:** Spark va al descarte; el modificador de Bribe se perdió al terminar el turno anterior.
+- Entonces (P-07) Spark va al descarte; el modificador de Bribe se perdió al terminar el turno anterior.
 
 ## Mercado agotado y multiplicador de daño
 

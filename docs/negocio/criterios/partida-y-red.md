@@ -1,6 +1,6 @@
 # Criterios: partida en línea, tiempo, desconexión y vistas
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v2 (T-005, cierre). Datos: `00-datos-de-ejemplo.md`. Las propuestas P-NN que citan los criterios están aprobadas por el humano (ver `huecos-de-reglas.md`).
 
 Los nombres exactos de botones, argumentos y mensajes de error los fijan el contrato (T-007) y el cliente. Los criterios piden el comportamiento, no el texto literal.
 
@@ -76,14 +76,14 @@ Los nombres exactos de botones, argumentos y mensajes de error los fijan el cont
 - Cubre: RF-08, RF-25
 - Dado S1, y Ana jugó Gold y Ruby (reserva 3 G) y no hizo nada más
 - Cuando se cumplen los 60 segundos del turno
-- Entonces Ana pierde el turno: pierde los 3 G; Gold y Ruby y las tres cartas de su mano (Profit, Tithe Priest y Fire Gem) van al descarte, que pasa de 6 a 11 cartas; Street Thug sigue en juego y preparado; Ana roba Gold, Taxation, Gold y Dagger, el mazo queda vacío, baraja el descarte de 11 cartas y roba 1 más; empieza el turno 10 de Bruno. **Propuesta P-17:** aunque Ana no puede terminar el turno con cartas en la mano (H-2), el tiempo agotado no es terminar el turno y las cartas de la mano van al descarte.
+- Entonces Ana pierde el turno: pierde los 3 G; Gold y Ruby y las tres cartas de su mano (Profit, Tithe Priest y Fire Gem) van al descarte, que pasa de 6 a 11 cartas; Street Thug sigue en juego y preparado; Ana roba Gold, Taxation, Gold y Dagger, el mazo queda vacío, baraja el descarte de 11 cartas y roba 1 más; empieza el turno 10 de Bruno. Por P-17, aunque Ana no puede terminar el turno con cartas en la mano (H-2), el tiempo agotado no es terminar el turno y las cartas de la mano van al descarte.
 
 ### CA-011 Tiempo agotado con una elección pendiente
 
 - Cubre: CL-17, RF-08
 - Dado S1, y Ana activó el gasto de Street Thug, que le pide elegir entre +1 G y +2 C
 - Cuando se cumplen los 60 segundos sin que elija
-- Entonces la elección se descarta sin dar ni oro ni combate, se aplican la fase de descarte y la de robo como en CA-010 y empieza el turno de Bruno. **Propuesta P-06:** Street Thug queda gastado (activar el gasto ya lo gastó y no se devuelve) y la fase de descarte lo prepara, así que empieza el turno 11 de Ana preparado.
+- Entonces la elección se descarta sin dar ni oro ni combate, se aplican la fase de descarte y la de robo como en CA-010 y empieza el turno de Bruno. Por P-06, Street Thug queda gastado (activar el gasto ya lo gastó y no se devuelve) y la fase de descarte lo prepara, así que empieza el turno 11 de Ana preparado.
 
 ## Desconexión (partida con tiempo)
 
@@ -129,7 +129,7 @@ Línea de tiempo común: S1, partida con tiempo de 1 minuto. En el segundo 10 de
 - Cubre: RF-05b, CL-18
 - Dado CA-014, en el instante P + 2 minutos
 - Cuando Bruno vuelve a conectarse a la partida
-- Entonces Ana ve que Bruno volvió, la pausa termina y la partida sigue con el turno 11 de Ana. Bruno no recupera su turno 10. **Propuesta P-13:** el turno 11 de Ana empieza con sus 60 segundos completos al terminar la pausa.
+- Entonces Ana ve que Bruno volvió, la pausa termina y la partida sigue con el turno 11 de Ana. Bruno no recupera su turno 10. Por P-13, el turno 11 de Ana empieza con sus 60 segundos completos al terminar la pausa.
 
 ### CA-018 Desconexión durante el turno del desconectado
 
@@ -166,7 +166,7 @@ Línea de tiempo común: S1, partida con tiempo de 1 minuto. En el segundo 10 de
 - Cubre: RF-06, H-1
 - Dado S1, durante el turno de Ana
 - Cuando Bruno pulsa rendirse y lo confirma
-- Entonces la partida termina al momento, aunque no es su turno, y Ana gana con motivo "rendición". **Propuesta P-18:** con los turnos estrictos (H-1), rendirse no cuenta como jugada del juego y sigue permitido fuera del turno propio.
+- Entonces la partida termina al momento, aunque no es su turno, y Ana gana con motivo "rendición". Por P-18, con los turnos estrictos (H-1), rendirse no cuenta como jugada del juego y sigue permitido fuera del turno propio.
 
 ## Jugadas rechazadas
 

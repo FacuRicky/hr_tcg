@@ -1,6 +1,6 @@
 # Criterios: registro del turno, repetición y deshacer
 
-Estado: v3 (T-005; R1, CA-508, CA-509 y CA-514 corregidos por H-11: no se ataca con cartas en la mano; CA-518 nuevo por H-12). Datos: `00-datos-de-ejemplo.md`, situación S7 salvo que se indique otra. En S7, Ana tiene en la mano Fire Gem, Gold, Command, Shortsword y Gold; 40 de vida; mazo Ruby, Gold, Dagger. Bruno tiene 35 de vida y Wolf Shaman (def 4) en juego, sin guardias. Gemas: 12. Mercado: FILA-A.
+Estado: v4 (T-005; R1, CA-508, CA-509 y CA-514 corregidos por H-11: no se ataca con cartas en la mano; CA-518 corregido por H-12 cambiada en el cierre: sacrificar cualquier carta se puede deshacer). Solo son puntos sin retorno las acciones que modifican el mazo (robar, revelar, barajar) o la tienda (comprar de la fila), además de terminar el turno y la partida. Datos: `00-datos-de-ejemplo.md`, situación S7 salvo que se indique otra. En S7, Ana tiene en la mano Fire Gem, Gold, Command, Shortsword y Gold; 40 de vida; mazo Ruby, Gold, Dagger. Bruno tiene 35 de vida y Wolf Shaman (def 4) en juego, sin guardias. Gemas: 12. Mercado: FILA-A.
 
 **Estado S7-J** (lo usan CA-508 y CA-509): sobre S7, Ana jugó toda su mano en su orden, también el Ruby que robó con Command (8 G, 5 C, vida 44), y sacrificó Fire Gem (8 C; pila de gemas 13). Como Command robó, nada de eso se puede deshacer (CA-504), salvo el sacrificio de Fire Gem, que es posterior.
 
@@ -131,9 +131,9 @@ Secuencia común R1, sobre S7 (juega toda la mano antes de atacar, H-2 y H-11): 
 
 ## Sacrificar otra carta
 
-### CA-518 Sacrificar otra carta es un punto sin retorno
+### CA-518 Sacrificar otra carta se puede deshacer
 
-- Cubre: H-12, DR-50, RF-28, DR-13
-- Dado S1-TO (mano Death Touch, Ruby, Profit, Tithe Priest, Fire Gem; Influence en el descarte), y Ana jugó Ruby (2 G)
-- Cuando juega Death Touch (2 C), sacrifica Influence de su descarte (pila de sacrificio 1 → 2) y quiere deshacer
-- Entonces deshacer no está disponible: ni el sacrificio, ni Death Touch, ni el Ruby anterior. Si después juega Profit (4 G; su aliado da 4 C con Street Thug: 6 C), sí puede deshacer esa jugada: Profit vuelve a la mano y la reserva a 2 G y 2 C. Lo mismo vale si sacrifica Fire Gem de su mano: la gema vuelve a la pila de gemas (12 → 13) y no se puede deshacer. **Propuesta P-19:** si rechaza el sacrificio, no hay punto sin retorno (CA-815).
+- Cubre: H-12, I-3, RF-28, DR-13, DR-50
+- Dado S1-TO (mano Death Touch, Ruby, Profit, Tithe Priest, Fire Gem; Influence en el descarte; pila de sacrificio con 1 carta), y Ana jugó Ruby (2 G)
+- Cuando juega Death Touch (2 C), sacrifica Influence de su descarte (pila de sacrificio 1 → 2) y pulsa deshacer
+- Entonces la jugada de Death Touch se deshace con su elección: Death Touch vuelve a su mano, Influence vuelve a su descarte, la pila de sacrificio vuelve a 1 y la reserva a 2 G y 0 C. Si deshace otra vez, Ruby vuelve a la mano y la reserva queda en 0 G. Lo mismo vale si sacrifica Fire Gem de su mano: la gema va a la pila de gemas (12 → 13) y al deshacer vuelve a la mano de Ana (pila 12). Si después del sacrificio Ana roba o compra de la fila, ya no puede deshacer el sacrificio (CA-504, CA-506).

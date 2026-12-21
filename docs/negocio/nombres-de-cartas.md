@@ -1,6 +1,6 @@
 # Nombres de las cartas en español
 
-Estado: propuesta de Negocio (T-005, D-13), **pendiente de que el humano la apruebe**. Dueño: agente Negocio.
+Estado: aprobado por el humano en el cierre de T-005 (D-13), con un cambio: Gold se llama **Oro**. Dueño: agente Negocio.
 
 El juego se muestra todo en español (RNF-07). El nombre original en inglés queda solo como identificador interno en los datos, para cruzarlo con `hero-realms-referencia.md`. Los valores de cada carta están en la sección 9 de ese documento.
 
@@ -9,9 +9,9 @@ Criterios usados:
 - Nombres cortos, que entren en la carta con arte provisional.
 - Los nombres propios de los personajes se conservan (Darian, Rasmus, Rayla...); se traduce su epíteto.
 - No se copian los nombres de la edición francesa ni de otra edición oficial.
-- "Gold" se llama **Moneda** para no confundir la carta con el recurso oro ("+1 de oro").
+- "Gold" se llama **Oro**, por decisión del humano (Negocio había propuesto "Moneda"). La carta y el recurso comparten nombre; el cliente los distingue por contexto (la carta Oro da "+1 de oro").
 
-## Facciones (propuesta)
+## Facciones
 
 | Original | Español | Nota |
 |---|---|---|
@@ -24,7 +24,7 @@ Criterios usados:
 
 | Original | Español |
 |---|---|
-| Gold | Moneda |
+| Gold | Oro |
 | Ruby | Rubí |
 | Dagger | Daga |
 | Shortsword | Espada corta |

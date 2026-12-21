@@ -92,6 +92,30 @@ Cambios:
 
 Comprobación (por lectura, sin terminal): revisé los ataques de todos los criterios. Atacaban con cartas en la mano R1, CA-508, CA-509 (deshacer) y CA-314 (mercado); quedan corregidos. CA-807, CA-510 y CA-701 no lo decían y ahora lo dicen. Los demás ataques ya partían de la mano jugada. markdownlint lo corre la sesión principal.
 
+## Cierre (decisiones finales del humano)
+
+Decisiones:
+
+1. **H-12 cambia:** sacrificar una carta (la propia o cualquier otra de la mano o del descarte) se puede deshacer mientras no termine el turno. Solo son irreversibles las acciones que modifican el mazo (robar, revelar, barajar) o la tienda (comprar de la fila). DR-51 se mantiene. Consecuencias: P-10 se invierte (comprar de la fila con el mazo de mercado vacío es irreversible) y P-19 queda retirada.
+2. La marca "orden importa" se mantiene en las 7 cartas que sacrifican otra carta; el motivo es que el jugador puede querer sacrificar una carta que todavía está en su mano.
+3. Gold se llama **Oro**.
+4. Aprobadas: I-1 a I-5, P-01, P-03 a P-09, P-11 a P-18, P-20, y los nombres de cartas y facciones.
+
+Cambios:
+
+- `criterios/huecos-de-reglas.md` (v4): H-12 y H-13 reescritas; I-1 a I-5 aprobadas (I-3 amplía al sacrificio de otra carta); tabla de propuestas con columna de estado; P-10 invertida, P-19 retirada, P-12 sin el motivo de la irreversibilidad; CA-812 invertido (no se deshace); CA-815 sin P-19; CA-801 sin "aceptada en parte".
+- `criterios/deshacer-y-registro.md` (v4): CA-518 pasa a "sacrificar otra carta se puede deshacer" y la introducción lista los puntos sin retorno.
+- `criterios/turno-y-habilidades.md` (v4): CA-119 (el sacrificio se deshace); marcas **Propuesta** e **Interpretación** reemplazadas por la cita de la decisión en CA-125, CA-131, CA-134, CA-135, CA-139, CA-140, CA-148, CA-149 y CA-150.
+- `criterios/partida-y-red.md`, `ia.md`, `mercado.md`, `combate-y-guardias.md` y `partida-libre.md`: cabeceras y criterios sin marca de propuesta (CA-010, CA-011, CA-017, CA-022, CA-610, CA-611, CA-615, CA-616, CA-306, CA-307, CA-308, CA-211, CA-707).
+- `criterios/trazabilidad.md` (v4): 1.1 con I-1 a I-5 aprobadas y H-12 con CA-812; DR-50 y CL-24 actualizados; §5 sin pendientes; peticiones 3, 6, 7, 8, 9, 12, 13 y 14 ajustadas (la 14 ya no suma H-12 a DR-50 y agrega la compra de la fila con el mazo de mercado vacío).
+- `cartas-orden-importa.md` (v3): motivo nuevo de la marca, sin irreversibilidad; I-2 aprobada.
+- `nombres-de-cartas.md`: aprobado, Gold → Oro.
+- `hero-realms-digital-vs-fisico.md` (sección 4, fila Deshacer, y sección 5, punto 4) y `hero-realms-referencia.md` (introducción): referencias actualizadas.
+
+Supuesto de esta corrección: en CA-518, la elección del sacrificio forma parte de la jugada de Death Touch, así que un deshacer revierte las dos juntas (coherente con P-03: no hay estado intermedio con una elección pendiente). Lo confirma el contrato (T-007).
+
+Comprobación (por lectura, sin terminal): revisé todos los archivos de `docs/negocio/` buscando "Propuesta", "Interpretación", "pendiente", "Moneda" y "punto sin retorno" junto a un sacrificio. No queda ningún criterio marcado como propuesta pendiente. markdownlint lo corre la sesión principal.
+
 ## Vuelta atrás
 
 `git revert` del merge. Solo documentación; ningún código depende todavía de estos archivos.

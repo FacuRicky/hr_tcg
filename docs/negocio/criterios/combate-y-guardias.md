@@ -83,7 +83,7 @@ El multiplicador de daño por mercado agotado está en `mercado.md` (CA-309 a CA
 - Cubre: DR-35
 - Dado S2
 - Cuando Ana envía una jugada de atacar a su propio Tithe Priest, o a sí misma
-- Entonces el servidor la rechaza y el estado no cambia. **Propuesta P-09:** tampoco se puede elegir un campeón propio para "aturde a un campeón objetivo" (CA-808).
+- Entonces el servidor la rechaza y el estado no cambia. Por P-09, tampoco se puede elegir un campeón propio para "aturde a un campeón objetivo" (CA-808).
 
 ### CA-212 El campeón aturdido va al descarte de su dueño
 

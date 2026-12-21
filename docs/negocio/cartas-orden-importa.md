@@ -1,14 +1,14 @@
 # Cartas con la marca "orden importa"
 
-Estado: T-005, v2, por las decisiones H-12 y H-13 del humano (reemplazan la lista de H-5). Dueño: agente Negocio. La sección 1 es decisión del humano. La sección 2 es una **interpretación de la sesión (I-2), pendiente de confirmar**.
+Estado: T-005, v3 (cierre), por las decisiones H-12 y H-13 del humano (reemplazan la lista de H-5). Dueño: agente Negocio. La sección 1 es decisión del humano. La sección 2 es la interpretación I-2, aprobada por el humano.
 
-La marca es un dato oculto de la definición de la carta: el jugador no la ve. La llevan solo las cartas que sacrifican **otra** carta de la mano o del descarte (H-12), porque el jugador puede querer sacrificar una carta que todavía tiene en la mano. Si al pulsar "Jugar todas" hay en la mano alguna carta con la marca, la acción del botón se cancela sin jugar nada y esas cartas se resaltan; si una carta con la marca entra en la mano mientras el botón está jugando (por un robo), el botón se detiene ahí y la resalta (H-13, con la interpretación I-4; criterios CA-138, CA-139 y CA-150 de `criterios/turno-y-habilidades.md`).
+La marca es un dato oculto de la definición de la carta: el jugador no la ve. La llevan solo las cartas que sacrifican **otra** carta de la mano o del descarte. Motivo: el jugador puede querer sacrificar una carta que todavía está en su mano, y "Jugar todas" la jugaría antes. El motivo no es la irreversibilidad: desde el cierre de T-005, sacrificar cualquier carta se puede deshacer mientras no termine el turno (H-12). Si al pulsar "Jugar todas" hay en la mano alguna carta con la marca, la acción del botón se cancela sin jugar nada y esas cartas se resaltan; si una carta con la marca entra en la mano mientras el botón está jugando (por un robo), el botón se detiene ahí y la resalta (H-13, con la interpretación I-4; criterios CA-138, CA-139 y CA-150 de `criterios/turno-y-habilidades.md`).
 
 Los valores de las cartas son los de `hero-realms-referencia.md`, sección 9. Los nombres en español, los de `nombres-de-cartas.md`.
 
 ## 1. Llevan la marca (decisión del humano, H-12 y H-13)
 
-| Carta | Nombre propuesto | Efecto que sacrifica otra carta |
+| Carta | Nombre | Efecto que sacrifica otra carta |
 |---|---|---|
 | Death Touch | Toque mortal | Al jugarla: puedes sacrificar una carta de tu mano o descarte |
 | The Rot | La podredumbre | Al jugarla: puedes sacrificar una carta de tu mano o descarte |
@@ -20,13 +20,13 @@ Los valores de las cartas son los de `hero-realms-referencia.md`, sección 9. Lo
 
 En Lys, Krythos y Tyrannor el sacrificio está en el gasto, que es manual (H-8). La marca sirve igual: el jugador puede querer jugar el campeón primero y usar su gasto sobre una carta que todavía está en la mano.
 
-Sacrificar otra carta con cualquiera de estas siete cartas es un punto sin retorno (H-12): no se puede deshacer ni eso ni nada anterior del turno (CA-518).
+Sacrificar otra carta con cualquiera de estas siete cartas se puede deshacer mientras no termine el turno y no haya un punto sin retorno posterior (H-12, CA-518).
 
-## 2. Sin marca (interpretación de la sesión I-2, pendiente de confirmar)
+## 2. Sin marca (interpretación I-2, aprobada por el humano)
 
 En la versión anterior Negocio propuso marcarlas. Con H-13 quedan sin marca. Motivo común: el jugador puede jugarlas a mano en el orden que quiera, y el botón "Jugar todas" no les quita opciones que la regla quiera proteger.
 
-| Carta | Nombre propuesto | Motivo para no marcarla |
+| Carta | Nombre | Motivo para no marcarla |
 |---|---|---|
 | Fire Gem | Gema de fuego | Autosacrificio (H-8): se puede usar al final del turno y deshacer; el orden no importa. |
 | Influence | Influencia | Autosacrificio (H-8), igual que Fire Gem. |
@@ -51,7 +51,7 @@ En la versión anterior Negocio propuso marcarlas. Con H-13 quedan sin marca. Mo
 
 ## 3. Resto de las cartas
 
-El resto del set base, incluidas Gold, Ruby, Dagger, Shortsword, las cartas de descarte forzado (Spark, Elven Curse, Broelyn, Torgen) y las de aliado que roban (Dark Energy, Orc Grunt, Rayla, Cristov, Parov, Varrick, Cron, Hit Job), no lleva la marca.
+El resto del set base, incluidas Gold (Oro), Ruby, Dagger, Shortsword, las cartas de descarte forzado (Spark, Elven Curse, Broelyn, Torgen) y las de aliado que roban (Dark Energy, Orc Grunt, Rayla, Cristov, Parov, Varrick, Cron, Hit Job), no lleva la marca.
 
 ## 4. Recuento
 

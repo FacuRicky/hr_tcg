@@ -1,8 +1,8 @@
 # Criterios: preparación, turno y habilidades
 
-Estado: v3 (T-005, corregido con las decisiones H-8 a H-13 del humano). Datos: `00-datos-de-ejemplo.md`. Los criterios marcados **Propuesta** o **Interpretación** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`). Las decisiones H-1 a H-13 y las interpretaciones I-1 a I-5 están en `huecos-de-reglas.md`, sección 0.
+Estado: v4 (T-005, cierre: H-12 cambiada y propuestas e interpretaciones aprobadas por el humano). Datos: `00-datos-de-ejemplo.md`. Las decisiones H-1 a H-13, las interpretaciones I-1 a I-5 y las propuestas P-NN que citan los criterios están en `huecos-de-reglas.md`; todas las citadas aquí están aprobadas.
 
-Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de terminar el turno y antes de atacar (H-2, H-11); los efectos de arriba de cada carta y los aliados se aplican solos (H-3, H-7); el gasto (acción normal) y el autosacrificio son manuales y opcionales (H-8); el oro y el combate se ven en contadores (H-9); las cartas con un gasto sin usar se resaltan (H-10); sacrificar otra carta no se deshace (H-12); "Jugar todas" se cancela por las cartas que sacrifican otra (H-13); la mano siguiente se roba al terminar el turno propio (H-6).
+Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de terminar el turno y antes de atacar (H-2, H-11); los efectos de arriba de cada carta y los aliados se aplican solos (H-3, H-7); el gasto (acción normal) y el autosacrificio son manuales y opcionales (H-8); el oro y el combate se ven en contadores (H-9); las cartas con un gasto sin usar se resaltan (H-10); sacrificar cualquier carta se puede deshacer mientras no termine el turno (H-12); "Jugar todas" se cancela por las cartas que sacrifican otra (H-13); la mano siguiente se roba al terminar el turno propio (H-6).
 
 ## Preparación
 
@@ -143,7 +143,7 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: DR-13, RF-23
 - Dado S1-TO (Death Touch en la mano en lugar de Gold)
 - Cuando Ana juega Death Touch (2 C) y elige sacrificar Influence de su descarte
-- Entonces Influence va a la pila de sacrificio (pasa a 2 cartas) y su sacrificio (+3 C) no se aplica: la reserva queda en 2 C. Si en cambio elige Fire Gem de su mano, la gema vuelve a la pila de gemas (13) y tampoco da 3 C. En los dos casos, el sacrificio no se puede deshacer (H-12, CA-518).
+- Entonces Influence va a la pila de sacrificio (pasa a 2 cartas) y su sacrificio (+3 C) no se aplica: la reserva queda en 2 C. Si en cambio elige Fire Gem de su mano, la gema vuelve a la pila de gemas (13) y tampoco da 3 C. En los dos casos, el sacrificio se puede deshacer mientras no termine el turno (H-12, CA-518).
 
 ### CA-120 Rechazar un efecto opcional
 
@@ -189,7 +189,7 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: RF-24, D-05 (D9), H-8, I-5
 - Dado S1, y Ana jugó toda su mano (Gold, Ruby, Profit, Tithe Priest y Fire Gem: reserva 7 G y 4 C) sin usar ningún gasto ni autosacrificio
 - Cuando pulsa terminar turno
-- Entonces el juego le avisa de que le quedan sin usar los gastos de Street Thug y Tithe Priest y le pide confirmación. El aviso no menciona el sacrificio de Fire Gem (H-8). **Interpretación I-5:** el aviso también recuerda los 4 C sin gastar y que hay cartas que puede comprar. Si cancela, sigue en su turno sin cambios; si confirma, el turno termina.
+- Entonces el juego le avisa de que le quedan sin usar los gastos de Street Thug y Tithe Priest y le pide confirmación. El aviso no menciona el sacrificio de Fire Gem (H-8). Por I-5, el aviso también recuerda los 4 C sin gastar y que hay cartas que puede comprar. Si cancela, sigue en su turno sin cambios; si confirma, el turno termina.
 
 ### CA-126 Sin avisos cuando no queda nada
 
@@ -233,7 +233,7 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: RF-26, D-05 (D3)
 - Dado S4, y Ana jugó Spark
 - Cuando Ana sigue jugando su turno 15
-- Entonces Bruno no descarta nada durante el turno de Ana: ve que tiene 1 descarte pendiente. Al comenzar su turno 16, Bruno elige qué carta descartar de su mano. **Propuesta P-04** para el momento exacto (CA-807).
+- Entonces Bruno no descarta nada durante el turno de Ana: ve que tiene 1 descarte pendiente. Al comenzar su turno 16, Bruno elige qué carta descartar de su mano. El momento exacto lo fija P-04 (CA-807).
 
 ### CA-132 Dos descartes en el mismo turno
 
@@ -256,14 +256,14 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: H-1, CL-11, RF-26
 - Dado S1, durante el turno 9 de Ana
 - Cuando Bruno mira sus jugadas disponibles
-- Entonces no tiene ninguna jugada del juego: no puede jugar cartas, usar habilidades, comprar, atacar, deshacer ni terminar el turno, y ningún efecto le pide elegir durante el turno de Ana (el descarte forzado espera a su turno: CA-131). Si envía una jugada, el servidor la rechaza (CA-023). **Propuesta P-18:** rendirse sigue disponible (CA-022).
+- Entonces no tiene ninguna jugada del juego: no puede jugar cartas, usar habilidades, comprar, atacar, deshacer ni terminar el turno, y ningún efecto le pide elegir durante el turno de Ana (el descarte forzado espera a su turno: CA-131). Si envía una jugada, el servidor la rechaza (CA-023). Rendirse sigue disponible (P-18, CA-022).
 
 ### CA-135 No se puede terminar el turno con cartas en la mano
 
 - Cubre: H-2, RF-24
 - Dado S1, y Ana jugó Gold, Ruby y Profit (reserva 5 G y 4 C); le quedan Tithe Priest y Fire Gem en la mano
 - Cuando intenta terminar el turno
-- Entonces el botón de terminar turno no está disponible y, si envía la jugada, el servidor la rechaza y el estado no cambia. Tampoco puede atacar (H-11, CA-146). Cuando juega Tithe Priest y Fire Gem (reserva 7 G y 4 C), terminar turno vuelve a estar disponible, con los avisos de CA-125. **Propuesta P-17:** el tiempo agotado no es terminar el turno; ahí las cartas de la mano van al descarte (CA-010).
+- Entonces el botón de terminar turno no está disponible y, si envía la jugada, el servidor la rechaza y el estado no cambia. Tampoco puede atacar (H-11, CA-146). Cuando juega Tithe Priest y Fire Gem (reserva 7 G y 4 C), terminar turno vuelve a estar disponible, con los avisos de CA-125. Por P-17, el tiempo agotado no es terminar el turno; ahí las cartas de la mano van al descarte (CA-010).
 
 ### CA-136 Las cartas robadas durante el turno también se juegan
 
@@ -291,14 +291,14 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: H-13, H-12, I-4
 - Dado S1-TO (mano Death Touch, Ruby, Profit, Tithe Priest, Fire Gem). Death Touch lleva la marca porque sacrifica otra carta (H-12)
 - Cuando Ana pulsa "Jugar todas"
-- Entonces **Interpretación I-4:** no se juega ninguna carta, el juego indica que la acción se canceló y Death Touch aparece resaltada; las otras cuatro no. Ana no ve la marca en ningún lado, solo el resaltado. Cuando Ana juega Death Touch a mano (2 C) y sacrifica Influence de su descarte, ya no queda ninguna carta con la marca: si pulsa "Jugar todas", se juegan Ruby, Profit, Tithe Priest y Fire Gem, y la reserva queda en 6 G y 6 C.
+- Entonces (I-4) no se juega ninguna carta, el juego indica que la acción se canceló y Death Touch aparece resaltada; las otras cuatro no. Ana no ve la marca en ningún lado, solo el resaltado. Cuando Ana juega Death Touch a mano (2 C) y sacrifica Influence de su descarte, ya no queda ninguna carta con la marca: si pulsa "Jugar todas", se juegan Ruby, Profit, Tithe Priest y Fire Gem, y la reserva queda en 6 G y 6 C.
 
 ### CA-140 "Jugar todas" con elecciones de una sola opción
 
 - Cubre: H-2, H-3, RF-23, D-05 (D7)
 - Dado S4 (mano Spark, Elven Curse, Gold, Gold, Gold; ninguna con la marca)
 - Cuando Ana pulsa "Jugar todas"
-- Entonces se juega Spark (3 C; el rival elegido es Bruno, solo), Elven Curse (6 C; Bruno, solo; se aplican los aliados de Spark, 2 C, y de Elven Curse, 3 C) y los tres Gold, sin que el botón se detenga. Reserva: 3 G y 14 C, como en CA-114. Bruno queda con 2 descartes pendientes. Si una elección tuviera más de una opción, el botón espera a que Ana elija (**Propuesta P-16**, CA-814).
+- Entonces se juega Spark (3 C; el rival elegido es Bruno, solo), Elven Curse (6 C; Bruno, solo; se aplican los aliados de Spark, 2 C, y de Elven Curse, 3 C) y los tres Gold, sin que el botón se detenga. Reserva: 3 G y 14 C, como en CA-114. Bruno queda con 2 descartes pendientes. Si una elección tuviera más de una opción, el botón espera a que Ana elija (P-16, CA-814).
 
 ## Acciones accionables (gasto y autosacrificio)
 
@@ -362,7 +362,7 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: H-11, I-1, DR-12
 - Dado S4-W (Ana tiene Wolf Shaman en juego; mano Spark, Elven Curse, Gold, Gold, Gold)
 - Cuando Ana usa el gasto de Wolf Shaman antes de jugar ninguna carta y después juega toda su mano
-- Entonces **Interpretación I-1:** el gasto da 2 C al usarlo (no hay otra carta Wild suya en juego) y se recalcula al entrar cada carta Wild: +1 C con Spark y +1 C con Elven Curse. Reserva final: 3 G y 18 C (2 + 1 + 1 de Wolf Shaman, 3 + 2 de Spark, 6 + 3 de Elven Curse), la misma que si usara el gasto con la mano ya vacía (S4-W). Con la mano vacía la cuenta ya no cambia y Ana puede atacar.
+- Entonces (I-1) el gasto da 2 C al usarlo (no hay otra carta Wild suya en juego) y se recalcula al entrar cada carta Wild: +1 C con Spark y +1 C con Elven Curse. Reserva final: 3 G y 18 C (2 + 1 + 1 de Wolf Shaman, 3 + 2 de Spark, 6 + 3 de Elven Curse), la misma que si usara el gasto con la mano ya vacía (S4-W). Con la mano vacía la cuenta ya no cambia y Ana puede atacar.
 
 ## Autosacrificio y cartas con la marca
 
@@ -371,11 +371,11 @@ Resumen: solo actúa el jugador activo; hay que jugar toda la mano antes de term
 - Cubre: H-8, H-11, DR-13, I-3
 - Dado S1 (Bruno sin campeones), y Ana jugó toda su mano (7 G y 4 C) y atacó a Bruno con 4 (41 → 37)
 - Cuando, después de atacar, sacrifica Fire Gem (+3 C; pila de gemas 12 → 13) y ataca a Bruno con 3
-- Entonces Bruno queda con 34: el autosacrificio se pudo usar después de atacar y su orden no cambió el resultado (sacrificar antes del primer ataque y atacar con 7 da lo mismo). **Interpretación I-3:** si en lugar del segundo ataque pulsa deshacer, Fire Gem vuelve a estar en juego, la reserva a 0 C y la pila a 12.
+- Entonces Bruno queda con 34: el autosacrificio se pudo usar después de atacar y su orden no cambió el resultado (sacrificar antes del primer ataque y atacar con 7 da lo mismo). Por I-3, si en lugar del segundo ataque pulsa deshacer, Fire Gem vuelve a estar en juego, la reserva a 0 C y la pila a 12.
 
 ### CA-150 "Jugar todas" se detiene al robar una carta con la marca
 
 - Cubre: H-13, H-12, H-2, I-4
 - Dado S7-DT (mano Fire Gem, Gold, Command, Shortsword, Gold; arriba del mazo, Death Touch)
 - Cuando Ana pulsa "Jugar todas"
-- Entonces se juegan Fire Gem (2 G), Gold (3 G) y Command (5 G, 3 C, vida 40 → 44, roba Death Touch). **Interpretación I-4:** como Death Touch entra en la mano y lleva la marca, el botón se detiene en ese momento: Shortsword y Gold siguen en la mano sin jugar y Death Touch aparece resaltada. Reserva: 5 G y 3 C. Ana puede jugar Death Touch y sacrificar, por ejemplo, el Gold que tiene en la mano; después vuelve a pulsar "Jugar todas" para las cartas que quedan.
+- Entonces se juegan Fire Gem (2 G), Gold (3 G) y Command (5 G, 3 C, vida 40 → 44, roba Death Touch). Por I-4, como Death Touch entra en la mano y lleva la marca, el botón se detiene en ese momento: Shortsword y Gold siguen en la mano sin jugar y Death Touch aparece resaltada. Reserva: 5 G y 3 C. Ana puede jugar Death Touch y sacrificar, por ejemplo, el Gold que tiene en la mano; después vuelve a pulsar "Jugar todas" para las cartas que quedan.

@@ -1,6 +1,6 @@
 # Trazabilidad: requisitos, reglas y casos límite → criterios
 
-Estado: v3 (T-005, con las decisiones H-1 a H-13 del humano). Fuente de los ID: `docs/02-diseno-solucion.md`. Las decisiones H-1 a H-13, las interpretaciones I-1 a I-5 y las propuestas P-01 a P-20 están en `huecos-de-reglas.md`.
+Estado: v4 (T-005, cierre: H-12 cambiada; I-1 a I-5 y las propuestas aprobadas, salvo P-10 invertida y P-02 y P-19 retiradas). Fuente de los ID: `docs/02-diseno-solucion.md`. Las decisiones H-1 a H-13, las interpretaciones I-1 a I-5 y las propuestas P-01 a P-20 están en `huecos-de-reglas.md`.
 
 Archivos: `partida-y-red.md` (CA-001 a CA-028), `turno-y-habilidades.md` (CA-101 a CA-150), `combate-y-guardias.md` (CA-201 a CA-212), `mercado.md` (CA-301 a CA-316), `fin-de-partida.md` (CA-401 a CA-411), `deshacer-y-registro.md` (CA-501 a CA-518), `ia.md` (CA-601 a CA-616), `partida-libre.md` (CA-701 a CA-711), `huecos-de-reglas.md` (CA-801 a CA-816).
 
@@ -57,13 +57,13 @@ Pendientes de pasar al diseño como RF o DR (peticiones 7 a 15).
 | H-9 | CA-144 |
 | H-10 | CA-109, CA-110, CA-117, CA-145, CA-803 |
 | H-11 | CA-135, CA-141, CA-146, CA-147, CA-148, CA-149, CA-609, CA-616, CA-816; además, los criterios revisados que atacan con la mano ya jugada (CA-208, CA-314, CA-508, CA-509, R1 de `deshacer-y-registro.md`) |
-| H-12 | CA-119, CA-139, CA-150, CA-518, CA-611, CA-616, CA-815 |
+| H-12 (cambiada en el cierre) | CA-119, CA-139, CA-150, CA-518, CA-616, CA-812, CA-815 |
 | H-13 | CA-137, CA-138, CA-139, CA-150, CA-616, CA-814 y `../cartas-orden-importa.md` |
-| I-1 (pendiente) | CA-148, CA-816 |
-| I-2 (pendiente) | CA-138 y `../cartas-orden-importa.md`, sección 2 |
-| I-3 (pendiente) | CA-149, CA-503 |
-| I-4 (pendiente) | CA-139, CA-150 |
-| I-5 (pendiente) | CA-125, CA-142 |
+| I-1 (aprobada) | CA-148, CA-816 |
+| I-2 (aprobada) | CA-138 y `../cartas-orden-importa.md`, sección 2 |
+| I-3 (aprobada) | CA-149, CA-503, CA-518 |
+| I-4 (aprobada) | CA-139, CA-150 |
+| I-5 (aprobada) | CA-125, CA-142 |
 
 ## 2. Reglas de dominio
 
@@ -95,7 +95,7 @@ Pendientes de pasar al diseño como RF o DR (peticiones 7 a 15).
 | DR-35 | CA-201, CA-211, CA-808 |
 | DR-40 | CA-025, CA-143 |
 | DR-41 | CA-026, CA-027, CA-143, CA-514, CA-614, CA-710 |
-| DR-50 | CA-504, CA-505, CA-506, CA-518 (H-12), CA-811, CA-812, CA-815 |
+| DR-50 | CA-504, CA-505, CA-506, CA-518 (el sacrificio no es punto sin retorno, H-12), CA-811, CA-812 (P-10 invertida) |
 | DR-51 | CA-507 |
 | DR-52 | CA-405, CA-510, CA-511 |
 | DR-53 | CA-023, CA-511, CA-512 |
@@ -127,7 +127,7 @@ Pendientes de pasar al diseño como RF o DR (peticiones 7 a 15).
 | CL-21 | CA-701 |
 | CL-22 | CA-503, CA-149 (se mantiene por I-3) |
 | CL-23 | CA-504 |
-| CL-24 | CA-506 |
+| CL-24 | CA-506, CA-812 |
 | CL-25 | CA-508 |
 | CL-26 | CA-510 |
 
@@ -146,23 +146,24 @@ Pendientes de pasar al diseño como RF o DR (peticiones 7 a 15).
 - **CL-16** queda cubierto solo en la forma que se puede dar en 1 contra 1 (petición 2).
 - **CL-18** queda cubierto solo para la partida con tiempo (petición 1).
 - **DR-14 y DR-33** (efectos sin objetivo) se cubren con cartas de prueba, porque el set base no tiene cartas que los usen.
-- Los criterios que dependen de una propuesta (CA-010 y CA-135 por P-17, CA-011 por P-06, CA-017, CA-022 y CA-134 por P-18, CA-131 por P-04, CA-140 y CA-814 por P-16, CA-211 por P-09, CA-306, CA-307 y CA-308 por P-07, CA-610, CA-611, CA-615 y CA-616 por P-11, P-12 y P-15, CA-518 y CA-815 por P-19, CA-816 por P-20, CA-707 y CA-805 a CA-813) quedan pendientes de que el humano confirme las propuestas. P-02 está retirada.
-- Los criterios que dependen de una interpretación de la sesión (I-1 a I-5, ver 1.1) quedan pendientes de que el humano la confirme.
+- **Propuestas e interpretaciones: ninguna queda pendiente.** El humano aprobó en el cierre de T-005 las propuestas P-01, P-03 a P-09 y P-11 a P-18 y P-20, las interpretaciones I-1 a I-5 y los nombres de cartas y facciones. Los criterios que dependen de ellas (CA-010 y CA-135 por P-17, CA-011 por P-06, CA-017 por P-13, CA-022 y CA-134 por P-18, CA-131 por P-04, CA-140 y CA-814 por P-16, CA-211 por P-09, CA-306, CA-307 y CA-308 por P-07, CA-610, CA-611, CA-615 y CA-616 por P-11, P-12 y P-15, CA-816 por P-20, CA-707 por P-14 y CA-801 a CA-813) ya no llevan la marca de propuesta.
+- **P-10 invertida:** comprar de la fila con el mazo de mercado vacío es un punto sin retorno (CA-812 reescrito).
+- **P-19 retirada:** con H-12 cambiada, ningún sacrificio es punto sin retorno. CA-815 se mantiene como caso de deshacer y CA-518 pasa a "sacrificar otra carta se puede deshacer". P-02 ya estaba retirada.
 
 ## 6. Peticiones al Arquitecto
 
 1. **CL-18** dice "libre, juega el que volvió", pero en la partida libre no hay pausa (RF-09b, D-21). Quitar esa parte o reescribirla para la partida libre.
 2. **CL-16** no puede ocurrir en 1 contra 1: solo el jugador activo ataca y no puede atacar a sus campeones (DR-35). Reformularlo como "un campeón aturdido en el turno siguiente a entrar en juego" o dejarlo para 2 contra 2.
-3. Si el humano aprueba las propuestas, pasarlas al diseño: P-01 y P-03 como regla nueva de orden de resolución y de elección pendiente (por ejemplo DR-17); P-04 y P-05 como regla de comienzo del turno y cierre de DO-04; P-06 en RF-08; P-07 en DR-16; P-08 en DR-21; P-09 en DR-34 o DR-35; P-10 y P-19 en DR-50; P-11, P-12 y P-15 en RF-42; P-13 en RF-05b; P-14 en RF-09; P-16 y P-17 según la petición 8; P-18 según la petición 12; P-20 según la petición 13. P-02 está retirada.
+3. El humano aprobó las propuestas; pasarlas al diseño: P-01 y P-03 como regla nueva de orden de resolución y de elección pendiente (por ejemplo DR-17); P-04 y P-05 como regla de comienzo del turno y cierre de DO-04; P-06 en RF-08; P-07 en DR-16; P-08 en DR-21; P-09 en DR-34 o DR-35; P-10 (invertida) según la petición 14; P-11, P-12 y P-15 en RF-42; P-13 en RF-05b; P-14 en RF-09; P-16 y P-17 según la petición 8; P-18 según la petición 12; P-20 según la petición 13. P-02 y P-19 están retiradas.
 4. **RF-27b** dice "cuando el rival termina su turno" y a la vez "en una partida con tiempo lo ve mientras ocurre". Aclarar que en la partida con tiempo se ve en vivo y además se puede repetir al terminar (así lo pide CA-516).
 5. **Cartas de prueba:** el esquema de cartas de T-007 debería permitir cargar cartas solo para tests (PRUEBA-Terremoto y PRUEBA-Emboscada de los datos de ejemplo) para probar DR-14 y DR-33.
-6. **Nombres de facciones:** `../nombres-de-cartas.md` propone nombres en español para las facciones; si el humano los aprueba, usarlos en el diseño y el contrato.
-7. **Reescribir RF-22 y RF-24 según H-3, H-7 y H-8** (`huecos-de-reglas.md`, sección 0). Texto propuesto para RF-22: "Los efectos de arriba de una carta se aplican solos al jugarla, en el orden escrito. Las habilidades de aliado se aplican solas en cuanto hay en juego otra carta de la misma facción. Si un efecto pide elegir, se pregunta en ese momento. Hay dos clases de acción accionable, opcionales y manuales, que se usan en cualquier momento del turno propio o no se usan: la acción normal (el gasto de un campeón; preparar un campeón vuelve a habilitarlo) y el autosacrificio (sacrificar la propia carta, sin orden importante, también al final del turno)." Texto propuesto para RF-24: "Fin de turno: el jugador lo termina con un botón cuando no le quedan cartas en la mano. Si le quedan gastos sin usar, el juego le avisa y le pide confirmación. El aviso nunca menciona los autosacrificios." Con I-5, agregar "también avisa del combate sin gastar y de las cartas que puede comprar"; si el humano no confirma I-5, quitarlo. Ajustar con eso D-24 y D-05 (D4 queda solo para los aliados).
-8. **RF nuevo para H-2:** no se puede terminar el turno con cartas en la mano; se juegan de a una en cualquier orden o con el botón "Jugar todas", que las juega en el orden de la mano. Agregar "Jugar todas" a las jugadas (intenciones) de la sección 7 y a los mensajes de la sección 8. Si se aprueban, incluir P-16 (robos y elecciones durante "Jugar todas") y P-17 (el tiempo agotado sigue descartando la mano, RF-08).
-9. **RF nuevo para H-13 (reemplaza el de H-5):** si al pulsar "Jugar todas" hay en la mano una carta con la marca "orden importa", la acción se cancela y esas cartas se resaltan; con I-4, no se juega ninguna carta, y si una carta con la marca entra en la mano mientras el botón juega, se detiene ahí. La marca no se muestra al jugador. La llevan solo las cartas de H-12.
+6. **Nombres de cartas y facciones:** aprobados por el humano en `../nombres-de-cartas.md` (Gold se llama Oro); usarlos en el diseño y el contrato.
+7. **Reescribir RF-22 y RF-24 según H-3, H-7 y H-8** (`huecos-de-reglas.md`, sección 0). Texto propuesto para RF-22: "Los efectos de arriba de una carta se aplican solos al jugarla, en el orden escrito. Las habilidades de aliado se aplican solas en cuanto hay en juego otra carta de la misma facción. Si un efecto pide elegir, se pregunta en ese momento. Hay dos clases de acción accionable, opcionales y manuales, que se usan en cualquier momento del turno propio o no se usan: la acción normal (el gasto de un campeón; preparar un campeón vuelve a habilitarlo) y el autosacrificio (sacrificar la propia carta, sin orden importante, también al final del turno)." Texto propuesto para RF-24: "Fin de turno: el jugador lo termina con un botón cuando no le quedan cartas en la mano. Si le quedan gastos sin usar, el juego le avisa y le pide confirmación. El aviso nunca menciona los autosacrificios." Con I-5 (aprobada), agregar "también avisa del combate sin gastar y de las cartas que puede comprar". Ajustar con eso D-24 y D-05 (D4 queda solo para los aliados).
+8. **RF nuevo para H-2:** no se puede terminar el turno con cartas en la mano; se juegan de a una en cualquier orden o con el botón "Jugar todas", que las juega en el orden de la mano. Agregar "Jugar todas" a las jugadas (intenciones) de la sección 7 y a los mensajes de la sección 8. Incluir P-16 (robos y elecciones durante "Jugar todas") y P-17 (el tiempo agotado sigue descartando la mano, RF-08).
+9. **RF nuevo para H-13 (reemplaza el de H-5):** si al pulsar "Jugar todas" hay en la mano una carta con la marca "orden importa", la acción se cancela y esas cartas se resaltan; con I-4, no se juega ninguna carta, y si una carta con la marca entra en la mano mientras el botón juega, se detiene ahí. La marca no se muestra al jugador. La llevan solo las 7 cartas que sacrifican otra carta de la mano o del descarte, porque el jugador puede querer sacrificar una carta que todavía está en su mano.
 10. **RF nuevo para H-6:** la mano siguiente se roba al terminar el turno propio (RF-25) y su dueño la ve durante el turno del rival; el rival ve solo la cantidad (DR-40, DR-41).
 11. **Marca "orden importa" en el modelo y el contrato:** agregar el dato a "Definición de carta" (sección 7 del diseño) y al esquema de cartas del contrato (T-007), con valor por defecto "sin marca" y cargable desde JSON (RF-40). Valores: `../cartas-orden-importa.md` (7 cartas). Para no calcular reglas en el cliente (ADR 001, regla 2), se sugiere que "Jugar todas" sea una jugada que resuelve el servidor y que la vista del jugador traiga qué cartas resaltar, en lugar de la marca.
-12. **H-1 en las reglas:** agregar a RF-20 o como DR nueva que solo actúa el jugador activo y que ningún efecto pide jugar o elegir al rival durante el turno del otro. Si el humano aprueba P-18, aclarar en RF-06 que rendirse sigue permitido fuera del turno propio.
-13. **Regla nueva para H-11** (por ejemplo DR-36): no se puede atacar al rival ni a sus campeones mientras queden cartas en la mano; comprar sí se puede. Una carta comprada que va a la mano (Deception) también bloquea el ataque hasta jugarla. Si el humano confirma I-1 (y P-20), agregar: los efectos que cuentan cartas propias en juego (Close Ranks, Recruit, Kraka, Master Weyan, Man-at-Arms, Wolf Shaman, Tithe Priest) se recalculan cada vez que entra una carta que cuentan. Completar RF-42 con que la IA juega toda la mano antes de atacar (P-15).
-14. **DR-50 con H-12:** agregar a la lista de puntos sin retorno "sacrificar otra carta de la mano o del descarte (Death Touch, The Rot, Dark Reward, Life Drain, Lys, Krythos, Tyrannor)". Con P-19, solo si se sacrifica al menos una carta. Con I-3, aclarar en DR-50 o RF-28 que el autosacrificio no es punto sin retorno (CL-22 se mantiene).
+12. **H-1 en las reglas:** agregar a RF-20 o como DR nueva que solo actúa el jugador activo y que ningún efecto pide jugar o elegir al rival durante el turno del otro. Por P-18 (aprobada), aclarar en RF-06 que rendirse sigue permitido fuera del turno propio.
+13. **Regla nueva para H-11** (por ejemplo DR-36): no se puede atacar al rival ni a sus campeones mientras queden cartas en la mano; comprar sí se puede. Una carta comprada que va a la mano (Deception) también bloquea el ataque hasta jugarla. Por I-1 y P-20 (aprobadas), agregar: los efectos que cuentan cartas propias en juego (Close Ranks, Recruit, Kraka, Master Weyan, Man-at-Arms, Wolf Shaman, Tithe Priest) se recalculan cada vez que entra una carta que cuentan. Completar RF-42 con que la IA juega toda la mano antes de atacar (P-15).
+14. **DR-50 con H-12 (cambiada en el cierre):** DR-50 ya no suma el sacrificio de otra carta. Agregar en su lugar que comprar de la fila es un punto sin retorno aunque el mazo de mercado esté vacío (P-10 invertida, CA-812). Aclarar en DR-50 o RF-28 que ningún sacrificio, el de la propia carta (CL-22) o el de otra de la mano o del descarte (CA-518), es punto sin retorno. DR-51 (comprar una gema de fuego se puede deshacer) se mantiene.
 15. **RF de contadores y resaltado (H-9 y H-10):** ampliar RF-21: "El oro disponible y el combate acumulado se calculan solos y se muestran en contadores. Las cartas propias en juego con un gasto sin usar se resaltan durante el turno propio." Para no calcular reglas en el cliente, la vista del jugador debería traer qué cartas tienen un gasto disponible (ya están en sus jugadas válidas, sección 7 del diseño).

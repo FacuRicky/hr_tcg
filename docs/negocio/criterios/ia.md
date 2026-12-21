@@ -1,8 +1,8 @@
 # Criterios: datos en JSON, motor sin interfaz e IA básica
 
-Estado: v3 (T-005, revisado con H-8 a H-13). Datos: `00-datos-de-ejemplo.md`, situación S9 salvo que se indique otra. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v4 (T-005, cierre). Datos: `00-datos-de-ejemplo.md`, situación S9 salvo que se indique otra. Las propuestas P-NN que citan los criterios están aprobadas por el humano (ver `huecos-de-reglas.md`).
 
-Con H-8 el gasto es manual para todos: la IA decide usarlo y, según RF-42, usa siempre todos sus gastos y nunca los autosacrificios. Con H-12 y la propuesta P-12, tampoco acepta los "puedes sacrificar" de otra carta. Los aliados se le aplican solos, como a cualquier jugador (H-7). Juega toda su mano, incluidas las cartas robadas, antes de atacar (H-11). La marca "orden importa" (H-13) no la afecta: no usa el botón "Jugar todas". El orden exacto de sus jugadas es la propuesta P-15.
+Con H-8 el gasto es manual para todos: la IA decide usarlo y, según RF-42, usa siempre todos sus gastos y nunca los autosacrificios. Por P-12, tampoco acepta los "puedes sacrificar" de otra carta. Los aliados se le aplican solos, como a cualquier jugador (H-7). Juega toda su mano, incluidas las cartas robadas, antes de atacar (H-11). La marca "orden importa" (H-13) no la afecta: no usa el botón "Jugar todas". El orden exacto de sus jugadas es la propuesta P-15.
 
 En S9 juega la IA en el turno 8 con Gold, Ruby, Influence, Shortsword y Elven Curse (6 G, 8 C). Ana tiene 30 de vida y en juego Man-at-Arms (guardia, def 4), Orc Grunt (guardia, def 3) y Tithe Priest (def 3). Fila: FILA-A (Taxation 1, Bribe 3, Death Cultist 2, Spark 1, Rayla 4), con Orc Grunt, Influence y Wolf Shaman arriba del mazo de mercado. Gemas: 12.
 
@@ -78,14 +78,14 @@ En S9 juega la IA en el turno 8 con Gold, Ruby, Influence, Shortsword y Elven Cu
 - Cubre: RF-42
 - Dado CA-608 (la IA tiene 2 C; los guardias de Ana tienen defensa 4 y 3)
 - Cuando la IA ataca
-- Entonces **Propuesta P-11:** la IA no ataca y pierde sus 2 C al terminar el turno, porque no puede aturdir a ningún guardia y los guardias le impiden atacar a Ana.
+- Entonces (P-11) la IA no ataca y pierde sus 2 C al terminar el turno, porque no puede aturdir a ningún guardia y los guardias le impiden atacar a Ana.
 
 ### CA-611 Elecciones de la IA
 
-- Cubre: RF-42, RF-23, H-12
+- Cubre: RF-42, RF-23, P-12
 - Dado que la IA tiene Street Thug en juego y juega Death Touch
 - Cuando resuelve las elecciones
-- Entonces en el gasto de Street Thug elige la primera opción en el orden que da el servidor. **Propuesta P-12 (cambiada por H-12):** en Death Touch rechaza el sacrificio y no sale ninguna carta de su mano ni de su descarte; gana solo los 2 C. Ante otros efectos opcionales que no sacrifican (por ejemplo, "puedes robar 1" de Elven Gift), acepta.
+- Entonces en el gasto de Street Thug elige la primera opción en el orden que da el servidor. Por P-12, en Death Touch rechaza el sacrificio y no sale ninguna carta de su mano ni de su descarte; gana solo los 2 C. Ante otros efectos opcionales que no sacrifican (por ejemplo, "puedes robar 1" de Elven Gift), acepta.
 
 ### CA-612 La IA es determinista
 
@@ -99,14 +99,14 @@ En S9 juega la IA en el turno 8 con Gold, Ruby, Influence, Shortsword y Elven Cu
 - Cubre: RF-42, H-8
 - Dado S9-G (mano de la IA: Gold, Ruby, Influence, Street Thug, Elven Curse)
 - Cuando la IA juega su turno
-- Entonces, en este orden: Gold (1 G), Ruby (3 G), Influence (6 G), Street Thug, y en seguida activa su gasto y toma la primera opción en el orden que da el servidor; después juega Elven Curse (6 C, sin aliado: Street Thug es del Guild). Con el orden de opciones de CA-121 (+1 G antes que +2 C), la reserva final es 7 G y 6 C y Street Thug queda gastado. **Propuesta P-15** para el momento del gasto.
+- Entonces, en este orden: Gold (1 G), Ruby (3 G), Influence (6 G), Street Thug, y en seguida activa su gasto y toma la primera opción en el orden que da el servidor; después juega Elven Curse (6 C, sin aliado: Street Thug es del Guild). Con el orden de opciones de CA-121 (+1 G antes que +2 C), la reserva final es 7 G y 6 C y Street Thug queda gastado. El momento del gasto lo fija P-15.
 
 ### CA-616 La IA no se detiene por la marca y no sacrifica
 
-- Cubre: RF-42, H-11, H-12, H-13, H-7
+- Cubre: RF-42, H-11, H-12, H-13, H-7, P-12, P-15
 - Dado S9-DT (mano de la IA: Death Touch, Ruby, Influence, Shortsword, Elven Curse)
 - Cuando la IA juega su turno
-- Entonces juega las cinco cartas en el orden de su mano aunque Death Touch lleva la marca: Death Touch (2 C; **Propuesta P-12:** rechaza el sacrificio), Ruby (2 G), Influence (5 G; con Influence en juego se aplica solo el aliado de Death Touch, +2 C), Shortsword (6 C) y Elven Curse (12 C; Ana con 1 descarte pendiente). Con la mano vacía compra Rayla (4; quedan 1 G) y Taxation (1, la de más a la izquierda entre las de coste 1; quedan 0 G). Después ataca a Man-at-Arms con 4 y a Orc Grunt con 3 (los dos aturdidos) y a Ana con 5: Ana queda con 25.
+- Entonces juega las cinco cartas en el orden de su mano aunque Death Touch lleva la marca: Death Touch (2 C; rechaza el sacrificio por P-12), Ruby (2 G), Influence (5 G; con Influence en juego se aplica solo el aliado de Death Touch, +2 C), Shortsword (6 C) y Elven Curse (12 C; Ana con 1 descarte pendiente). Con la mano vacía compra Rayla (4; quedan 1 G) y Taxation (1, la de más a la izquierda entre las de coste 1; quedan 0 G). Después ataca a Man-at-Arms con 4 y a Orc Grunt con 3 (los dos aturdidos) y a Ana con 5: Ana queda con 25.
 
 ## Jugar contra la IA
 

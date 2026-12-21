@@ -52,7 +52,7 @@ Decidido por el humano. El detalle normativo está en `docs/02-diseno-solucion.m
 | Fatiga (D2) | Desde el turno 40, 1 de daño fijo al comienzo de cada turno, multiplicado si el mercado está agotado (D-17, D-18) | Daño creciente |
 | Temporizador (D8) | Con otra forma: partida con tiempo por turno (40 s, 1 min o 3 min) o partida libre, sin límite por turno y con 48 horas como máximo (D-09). No es el reloj por jugador del digital. | Reloj por jugador |
 | Interfaz | Efectos de arriba de la carta aplicados al jugarla (H-3), aliados automáticos (H-7), gasto y autosacrificio manuales (H-8), contadores de oro y combate (H-9), campeones con gasto disponible resaltados (H-10), aviso antes de terminar el turno solo por gastos sin usar, nunca por autosacrificios (H-8), confirmación automática de la única opción y botón "Jugar todas", que se cancela si hay en la mano una carta con la marca "orden importa" (H-2, H-13; `cartas-orden-importa.md`) | Que el botón pase solo a atacar y a terminar el turno, como en el digital (D9) |
-| Deshacer (D10) | Entra en el MVP, hasta el último punto sin retorno del turno: comprar de la fila, robar, revelar, barajar, usar el azar (D-29) o sacrificar otra carta de la mano o del descarte (H-12). Comprar una gema de fuego y los autosacrificios se pueden deshacer. | — |
+| Deshacer (D10) | Entra en el MVP, hasta el último punto sin retorno del turno: comprar de la fila (también con el mazo de mercado vacío), robar, revelar, barajar o usar el azar (D-29, H-12). Comprar una gema de fuego y cualquier sacrificio, el de la propia carta o el de otra de la mano o del descarte, se pueden deshacer (H-12). | — |
 | Registro | Registro exacto de cada turno y repetición del turno del rival (D-28) | — |
 
 ## 5. Preguntas abiertas
@@ -60,7 +60,7 @@ Decidido por el humano. El detalle normativo está en `docs/02-diseno-solucion.m
 1. ~~D11, tienda reducida~~: resuelto, la fila tiene 5 cartas.
 2. ~~Mazo del MVP~~: resuelto, se usa el genérico. Para la etapa de clases queda abierto si se parte de las cartas físicas o de las versiones digitales, que no están documentadas públicamente.
 3. ~~Turno y daño de la fatiga~~: resuelto, desde el turno 40 con 1 de daño fijo (D-18). La fuente oficial no da la cantidad de daño del juego digital; el valor del proyecto es una decisión propia.
-4. D3: el momento exacto del descarte en el turno propio está propuesto en `criterios/huecos-de-reglas.md` (P-04), pendiente del humano.
+4. ~~D3, momento exacto del descarte en el turno propio~~: resuelto, P-04 de `criterios/huecos-de-reglas.md`, aprobada por el humano.
 
 ## Fuentes
 
