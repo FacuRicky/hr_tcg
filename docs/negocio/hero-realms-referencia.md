@@ -4,7 +4,7 @@ Documento de conocimiento de dominio. Es la base del clon antes de aplicar cambi
 
 Las diferencias con el videojuego están en `hero-realms-digital-vs-fisico.md`.
 
-Los textos de las cartas están parafraseados en español. Los nombres van en inglés, como en el juego, para poder buscarlos.
+Los textos de las cartas están parafraseados en español. Los nombres van en inglés, como en el juego, para poder buscarlos. Los nombres en español que usará el juego están propuestos en `nombres-de-cartas.md`.
 
 ## 1. Componentes del set base (144 cartas)
 
@@ -21,7 +21,7 @@ Mazo inicial de cada jugador (10 cartas): 7 Gold, 1 Ruby, 1 Shortsword, 1 Dagger
 
 - **Oro (Gold):** sirve para comprar cartas del mercado o gemas de fuego. Se acumula en una reserva durante la fase principal y se pierde al terminar el turno.
 - **Combate (Combat):** sirve para atacar a rivales y a sus campeones. También se acumula en una reserva y se pierde al terminar el turno.
-- **Vida (Health):** es la puntuación. Se empieza con 50. Con 0 o menos el jugador queda eliminado. La vida que se gana se suma al momento y no tiene tope.
+- **Vida (Health):** es la puntuación. Se empieza con 50. Con 0 o menos el jugador queda eliminado. La vida que se gana se suma al momento y no tiene tope. (En el proyecto sí hay tope: la vida inicial, por el cambio digital D1 y DR-02 del diseño.)
 
 ## 3. Preparación (2 jugadores)
 
@@ -111,9 +111,10 @@ Detalles:
 ## 8. Mercado y compras
 
 - Comprar no es jugar: la carta va **a la pila de descarte**, no a la mano, salvo que un efecto diga otra cosa. Sus habilidades no se usan.
-- El hueco que deja la carta comprada se rellena al momento con la siguiente del mazo de mercado. La fila siempre tiene 5 cartas.
-- Las gemas de fuego siempre se pueden comprar por 2.
-- Si se acaba el mazo de mercado (regla de las campañas cooperativas), se barajan las cartas de mercado de la pila de sacrificio para formar un mazo nuevo, sin incluir gemas de fuego ni cartas iniciales.
+- El hueco que deja la carta comprada se rellena al momento con la siguiente del mazo de mercado. Mientras quede mazo de mercado, la fila tiene 5 cartas.
+- Las gemas de fuego siempre se pueden comprar por 2, mientras quede alguna en su pila.
+- **Mazo de mercado agotado, regla física:** las reglas del set base que se consultaron no dicen qué pasa en una partida competitiva; en una partida normal de 1 contra 1 es raro llegar a ese punto. **(?) Sin verificar.** Solo las campañas cooperativas tienen una regla propia: se barajan las cartas de mercado de la pila de sacrificio para formar un mazo nuevo, sin incluir gemas de fuego ni cartas iniciales. Esa regla no se usa en el proyecto.
+- **Mazo de mercado agotado, decisión del proyecto** (DR-05, DR-23 y D-19 de `docs/02-diseno-solucion.md`): el mercado se agota cuando la última carta del mazo de mercado pasa a la fila. Los huecos que se abren después quedan vacíos, así que la fila puede tener menos de 5 cartas. El mazo de mercado no se rehace con la pila de sacrificio. Desde que se agota, el daño se multiplica por 2 hasta el final de ese turno y por 3 desde el turno siguiente hasta el final de la partida.
 - Cualquier jugador puede mirar la pila de descarte de otro en cualquier momento.
 
 ## 9. Lista completa de cartas
@@ -206,7 +207,10 @@ Notación: **G** = oro, **C** = combate, **V** = vida. "Gasto:" es la habilidad 
 | Torgen Rocksplitter | 1 | Campeón | 7 | 7 G (?) | Gasto: +4 C. Un rival elegido descarta 1 |
 | Grak, Storm Giant | 1 | Campeón | 8 | 7 G (?) | Gasto: +6 C. Puedes robar 1; si lo haces, descarta 1. Aliado: roba 1 y descarta 1 |
 
-**Descartar por efecto de un rival:** en el juego físico, el rival descarta al comienzo de su turno siguiente, con la mano de 5 cartas que robó al final de su turno anterior. La regla impresa no lo detalla; **(?) hay que confirmarlo en las preguntas frecuentes oficiales.**
+**Descartar por efecto de un rival.**
+
+- **Juego físico:** el rival descarta durante el turno del jugador que jugó el efecto, en cuanto este se resuelve, eligiendo de la mano de 5 cartas que robó al final de su turno anterior. Así lo presenta la comparación oficial del juego digital, que cuenta como cambio que en el digital se descarte en el turno propio (D3 de `hero-realms-digital-vs-fisico.md`). **(?) No verificado en la hoja de reglas ni en las preguntas frecuentes:** la regla impresa no lo detalla. Una versión anterior de este documento decía "al comienzo de su turno siguiente"; eso describe la regla digital, no la física.
+- **Regla del proyecto:** la digital (D3, RF-26 del diseño). El afectado elige qué descartar al comienzo de su propio turno. El momento exacto propuesto (después de la fatiga y antes de jugar nada, viendo su mano) está en `criterios/huecos-de-reglas.md` (P-04), pendiente de que lo confirme el humano.
 
 ### 9.6 Comprobación de recuento
 
@@ -325,10 +329,11 @@ Son opiniones de una guía de Steam, no datos oficiales. Sirven como hipótesis 
 
 ## 13. Preguntas abiertas para el clon
 
-1. Confirmar los guardias marcados con **(?)** en la sección 9.
-2. Confirmar cuándo se resuelve "un rival elegido descarta 1" (sección 9.5).
-3. Decidir si el MVP incluye las clases de personaje o solo el mazo inicial genérico.
+1. Confirmar los guardias marcados con **(?)** en la sección 9. Hasta confirmarlos, los criterios de aceptación no los usan como guardias.
+2. ~~Cuándo se resuelve "un rival elegido descarta 1"~~: para el proyecto vale la regla digital (D3, RF-26). Queda solo confirmar la regla física (sección 9.5), que no afecta al MVP.
+3. ~~Clases en el MVP~~: resuelto, el MVP usa el mazo inicial genérico (D-03 del diseño).
 4. Leer la regla completa del Dragon y el texto de las cartas de los jefes, si el modo 4 vs jefe parte de ellos.
+5. Confirmar qué dice la regla física cuando se agota el mazo de mercado en una partida competitiva (sección 8). No afecta al MVP.
 
 ## Fuentes
 
