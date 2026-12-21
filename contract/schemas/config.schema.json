@@ -1,0 +1,110 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/config.schema.json",
+  "title": "Configuración de partida",
+  "description": "Dialecto: JSON Schema 2020-12. Configuración pública de una partida (ADR 001, sección 3.8; RF-07, RF-10, RF-11). La reciben los dos jugadores y forma parte del estado y de la proyección pública.",
+  "$ref": "#/$defs/matchConfig",
+  "$defs": {
+    "deckEntry": {
+      "type": "object",
+      "required": ["cardId", "count"],
+      "properties": {
+        "cardId": { "$ref": "common.schema.json#/$defs/cardId" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 40 }
+      },
+      "additionalProperties": false
+    },
+    "playerConfig": {
+      "type": "object",
+      "required": ["seat", "team", "startingDeck", "startingHealth", "powers"],
+      "properties": {
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "team": { "$ref": "common.schema.json#/$defs/team" },
+        "startingDeck": {
+          "description": "Mazo inicial del jugador. En el MVP: 7 gold, 1 ruby, 1 dagger, 1 shortsword (D-03).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/deckEntry" }
+        },
+        "startingHealth": {
+          "description": "Vida inicial y tope de vida (DR-02). En el MVP, 50.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "powers": {
+          "description": "Poderes de clase. Vacío en el MVP; el esquema de un poder se define con las clases (backlog 1).",
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "matchConfig": {
+      "type": "object",
+      "required": ["mode", "marketRowSize", "fireGemCount", "fatigue", "players", "cardData"],
+      "properties": {
+        "mode": { "$ref": "common.schema.json#/$defs/matchMode" },
+        "turnLimitSeconds": {
+          "description": "Solo en mode timed: 40 segundos, 1 minuto o 3 minutos (RF-07, CA-002).",
+          "type": "integer",
+          "enum": [40, 60, 180]
+        },
+        "maxDurationHours": {
+          "description": "Solo en mode free: duración máxima desde la creación (RF-09).",
+          "const": 48
+        },
+        "marketRowSize": {
+          "description": "Largo de la fila de mercado (DA-03). Por defecto 5.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "fireGemCount": {
+          "description": "Gemas de fuego al empezar. En el MVP, 16.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "fatigue": {
+          "description": "Fatiga (DR-04): desde startTurn, damage de daño directo al comienzo de cada turno.",
+          "type": "object",
+          "required": ["startTurn", "damage"],
+          "properties": {
+            "startTurn": { "type": "integer", "minimum": 1 },
+            "damage": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "players": {
+          "description": "Un elemento por asiento, ordenados por seat. En el MVP, 2 jugadores en 2 equipos.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/playerConfig" }
+        },
+        "cardData": {
+          "description": "Datos de cartas con los que se juega la partida (RNF-04). En la partida libre, la copia local guarda además el contenido completo de esos datos (D-59).",
+          "type": "object",
+          "required": ["dataVersion", "hash"],
+          "properties": {
+            "dataVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "hash": { "$ref": "common.schema.json#/$defs/sha256Hex" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": { "mode": { "const": "timed" } }
+      },
+      "then": {
+        "required": ["turnLimitSeconds"],
+        "not": { "required": ["maxDurationHours"] }
+      },
+      "else": {
+        "required": ["maxDurationHours"],
+        "not": { "required": ["turnLimitSeconds"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/message.schema.json",
+  "title": "Cualquier mensaje del protocolo v1",
+  "description": "Dialecto: JSON Schema 2020-12. Raíz para validar un mensaje cualquiera: cliente → servidor, servidor → cliente o juego ↔ juego.",
+  "oneOf": [
+    { "$ref": "c2s.schema.json" },
+    { "$ref": "s2c.schema.json" },
+    { "$ref": "p2p.schema.json" }
+  ]
+}

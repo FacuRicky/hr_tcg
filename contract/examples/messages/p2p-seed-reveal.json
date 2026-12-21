@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.seedReveal",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-000000000004",
+  "correlationId": "9a4f2c61-0000-4d3e-8f1a-000000000003",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "contribution": "Ab1Cd2Ef3Gh4Ij5Kl6Mn7Op8Qr9St0Uv1Wx2Yz3_-AB"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.opponentConnection",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-00000000000b",
+  "payload": {
+    "seat": 1,
+    "connected": false
+  }
+}

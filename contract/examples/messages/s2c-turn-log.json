@@ -1,0 +1,25 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.turnLog",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-00000000000a",
+  "payload": {
+    "turnNumber": 1,
+    "seat": 0,
+    "events": [
+      { "seq": 1, "kind": "turnStarted", "pointOfNoReturn": false, "turnNumber": 1, "seat": 0, "damageMultiplier": 1 },
+      { "seq": 2, "kind": "cardPlayed", "pointOfNoReturn": false, "seat": 0, "card": { "instanceId": "c001", "cardId": "gold" }, "viaPlayAll": true },
+      { "seq": 3, "kind": "resourceGained", "pointOfNoReturn": false, "seat": 0, "resource": "gold", "amount": 1, "sourceInstanceId": "c001", "recalculation": false },
+      { "seq": 4, "kind": "cardPlayed", "pointOfNoReturn": false, "seat": 0, "card": { "instanceId": "c002", "cardId": "gold" }, "viaPlayAll": true },
+      { "seq": 5, "kind": "resourceGained", "pointOfNoReturn": false, "seat": 0, "resource": "gold", "amount": 1, "sourceInstanceId": "c002", "recalculation": false },
+      { "seq": 6, "kind": "cardPlayed", "pointOfNoReturn": false, "seat": 0, "card": { "instanceId": "c008", "cardId": "ruby" }, "viaPlayAll": true },
+      { "seq": 7, "kind": "resourceGained", "pointOfNoReturn": false, "seat": 0, "resource": "gold", "amount": 2, "sourceInstanceId": "c008", "recalculation": false },
+      { "seq": 8, "kind": "cardBought", "pointOfNoReturn": true, "seat": 0, "card": { "instanceId": "m033", "cardId": "man-at-arms" }, "source": "row", "rowSlot": 2, "cost": 3, "destination": "discard" },
+      { "seq": 9, "kind": "marketRowRefilled", "pointOfNoReturn": true, "rowSlot": 2, "card": { "instanceId": "m011", "cardId": "taxation" }, "exhaustedNow": false },
+      { "seq": 10, "kind": "turnEnded", "pointOfNoReturn": true, "seat": 0, "goldLost": 1, "combatLost": 0 },
+      { "seq": 11, "kind": "cardDiscarded", "pointOfNoReturn": false, "seat": 0, "card": { "instanceId": "c001", "cardId": "gold" }, "from": "inPlay", "reason": "cleanup" },
+      { "seq": 12, "kind": "cardDiscarded", "pointOfNoReturn": false, "seat": 0, "card": { "instanceId": "c002", "cardId": "gold" }, "from": "inPlay", "reason": "cleanup" },
+      { "seq": 13, "kind": "cardDiscarded", "pointOfNoReturn": false, "seat": 0, "card": { "instanceId": "c008", "cardId": "ruby" }, "from": "inPlay", "reason": "cleanup" },
+      { "seq": 14, "kind": "cardsDrawn", "pointOfNoReturn": true, "seat": 0, "count": 5 }
+    ]
+  }
+}

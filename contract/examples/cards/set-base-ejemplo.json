@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "base-1",
+  "testOnly": false,
+  "cards": [
+    {
+      "id": "orc-grunt",
+      "name": "Bruto orco",
+      "originalName": "Orc Grunt",
+      "faction": "wild",
+      "type": "champion",
+      "guard": true,
+      "cost": 3,
+      "defense": 3,
+      "subtypes": ["orc"],
+      "marketCopies": 2,
+      "abilities": [
+        {
+          "trigger": "expend",
+          "effects": [
+            { "op": "gainCombat", "amount": 2 }
+          ]
+        },
+        {
+          "trigger": "ally",
+          "effects": [
+            { "op": "draw", "amount": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "influence",
+      "name": "Influencia",
+      "originalName": "Influence",
+      "faction": "necros",
+      "type": "action",
+      "cost": 2,
+      "subtypes": [],
+      "marketCopies": 3,
+      "abilities": [
+        {
+          "trigger": "onPlay",
+          "effects": [
+            { "op": "gainGold", "amount": 3 }
+          ]
+        },
+        {
+          "trigger": "selfSacrifice",
+          "effects": [
+            { "op": "gainCombat", "amount": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "death-touch",
+      "name": "Toque mortal",
+      "originalName": "Death Touch",
+      "faction": "necros",
+      "type": "action",
+      "cost": 1,
+      "subtypes": ["curse"],
+      "marketCopies": 3,
+      "orderMatters": true,
+      "abilities": [
+        {
+          "trigger": "onPlay",
+          "effects": [
+            { "op": "gainCombat", "amount": 2 },
+            { "op": "sacrificeCards", "from": ["hand", "discard"], "min": 0, "max": 1 }
+          ]
+        },
+        {
+          "trigger": "ally",
+          "effects": [
+            { "op": "gainCombat", "amount": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lys-the-unseen",
+      "name": "Lys la Invisible",
+      "originalName": "Lys, the Unseen",
+      "faction": "necros",
+      "type": "champion",
+      "guard": false,
+      "cost": 6,
+      "defense": 5,
+      "subtypes": [],
+      "marketCopies": 1,
+      "orderMatters": true,
+      "abilities": [
+        {
+          "trigger": "expend",
+          "effects": [
+            { "op": "gainCombat", "amount": 2 },
+            {
+              "op": "sacrificeCards",
+              "from": ["hand", "discard"],
+              "min": 0,
+              "max": 1,
+              "ifDone": [
+                { "op": "gainCombat", "amount": 2 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "street-thug",
+      "name": "Matón callejero",
+      "originalName": "Street Thug",
+      "faction": "guild",
+      "type": "champion",
+      "guard": false,
+      "cost": 3,
+      "defense": 4,
+      "subtypes": [],
+      "marketCopies": 2,
+      "abilities": [
+        {
+          "trigger": "expend",
+          "effects": [
+            {
+              "op": "chooseOne",
+              "options": [
+                [{ "op": "gainGold", "amount": 1 }],
+                [{ "op": "gainCombat", "amount": 2 }]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wolf-shaman",
+      "name": "Chamán lobo",
+      "originalName": "Wolf Shaman",
+      "faction": "wild",
+      "type": "champion",
+      "guard": false,
+      "cost": 2,
+      "defense": 4,
+      "subtypes": [],
+      "marketCopies": 2,
+      "abilities": [
+        {
+          "trigger": "expend",
+          "effects": [
+            { "op": "gainCombat", "amount": 2 },
+            {
+              "op": "gainCombat",
+              "amount": 1,
+              "per": { "cardType": "any", "faction": "wild", "excludeSelf": true }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fire-gem",
+      "name": "Gema de fuego",
+      "originalName": "Fire Gem",
+      "faction": "none",
+      "type": "item",
+      "cost": 2,
+      "subtypes": ["gem"],
+      "marketCopies": 0,
+      "supplyPile": true,
+      "sacrificeTo": "supplyPile",
+      "abilities": [
+        {
+          "trigger": "onPlay",
+          "effects": [
+            { "op": "gainGold", "amount": 2 }
+          ]
+        },
+        {
+          "trigger": "selfSacrifice",
+          "effects": [
+            { "op": "gainCombat", "amount": 3 }
+          ]
+        }
+      ]
+    }
+  ]
+}

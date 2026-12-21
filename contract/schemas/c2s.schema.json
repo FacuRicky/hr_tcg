@@ -1,0 +1,238 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/c2s.schema.json",
+  "title": "Mensajes cliente → servidor",
+  "description": "Dialecto: JSON Schema 2020-12. Mensajes que el cliente envía al servidor de partida (diseño, sección 8). Los mismos mensajes viajan por ENet con DTLS (invitado) o en memoria (anfitrión, partida contra la IA y partida libre).",
+  "oneOf": [
+    { "$ref": "#/$defs/join" },
+    { "$ref": "#/$defs/rejoin" },
+    { "$ref": "#/$defs/action" },
+    { "$ref": "#/$defs/surrender" },
+    { "$ref": "#/$defs/pauseDecision" }
+  ],
+  "$defs": {
+    "cardDataInfo": {
+      "type": "object",
+      "required": ["dataVersion", "hash"],
+      "properties": {
+        "dataVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "hash": { "$ref": "common.schema.json#/$defs/sha256Hex" }
+      },
+      "additionalProperties": false
+    },
+    "join": {
+      "description": "c2s.join: primer mensaje del invitado dentro de DTLS. Si no llega en 10 s, el servidor responde join-timeout y cierra (D-68). Respuesta: s2c.joinAccepted o s2c.joinRejected.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "c2s.join" },
+        "payload": {
+          "type": "object",
+          "required": ["token", "playerId", "playerName", "cardData"],
+          "properties": {
+            "token": { "$ref": "common.schema.json#/$defs/secret256" },
+            "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "playerName": { "$ref": "common.schema.json#/$defs/playerName" },
+            "cardData": { "$ref": "#/$defs/cardDataInfo" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "rejoin": {
+      "description": "c2s.rejoin: volver a unirse con la credencial de reconexión (D-54). Primer mensaje de la conexión nueva. Respuesta: s2c.joinAccepted (reconnected true) o s2c.joinRejected.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "c2s.rejoin" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "playerId", "credential"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "credential": { "$ref": "common.schema.json#/$defs/secret256" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "action": {
+      "description": "c2s.action: una jugada (intención) del jugador. Respuestas posibles, todas con correlationId: s2c.update a los dos jugadores; s2c.update seguido de s2c.choiceRequested al que la envió, si un efecto pide elegir; s2c.undone a los dos, si la jugada es undo; o al que la envió s2c.actionRejected, s2c.endTurnWarning o s2c.playAllStopped (contract/README.md, sección 10.2).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "c2s.action" },
+        "payload": {
+          "type": "object",
+          "required": ["action"],
+          "properties": {
+            "action": { "$ref": "#/$defs/gameAction" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "surrender": {
+      "description": "c2s.surrender: rendirse (RF-06). Vale en cualquier momento, también en el turno del rival y con una elección pendiente. No es una jugada: no pasa por la validación del turno.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "c2s.surrender" },
+        "payload": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    "pauseDecision": {
+      "description": "c2s.pauseDecision: respuesta del jugador conectado durante la pausa (RF-05). endMatch: Finalizar partida. wait: Esperar.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "c2s.pauseDecision" },
+        "payload": {
+          "type": "object",
+          "required": ["decision"],
+          "properties": {
+            "decision": { "type": "string", "enum": ["endMatch", "wait"] }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "gameAction": {
+      "description": "Lista cerrada de jugadas (diseño, sección 7). Cada kind es una operación con identificador único.",
+      "oneOf": [
+        { "$ref": "#/$defs/playCard" },
+        { "$ref": "#/$defs/playAll" },
+        { "$ref": "#/$defs/useExpend" },
+        { "$ref": "#/$defs/useSelfSacrifice" },
+        { "$ref": "#/$defs/buyFromRow" },
+        { "$ref": "#/$defs/buyFireGem" },
+        { "$ref": "#/$defs/attack" },
+        { "$ref": "#/$defs/choose" },
+        { "$ref": "#/$defs/discardForced" },
+        { "$ref": "#/$defs/undo" },
+        { "$ref": "#/$defs/endTurn" }
+      ]
+    },
+    "playCard": {
+      "description": "Jugar una carta de la mano (DR-10).",
+      "type": "object",
+      "required": ["kind", "instanceId"],
+      "properties": {
+        "kind": { "const": "playCard" },
+        "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+      },
+      "additionalProperties": false
+    },
+    "playAll": {
+      "description": "Jugar todas las cartas de la mano en su orden (RF-24b, RF-24c). La resuelve el servidor (D-34); cada carta jugada se deshace por separado (D-56).",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "const": "playAll" }
+      },
+      "additionalProperties": false
+    },
+    "useExpend": {
+      "description": "Usar el gasto de un campeón propio preparado (DR-11).",
+      "type": "object",
+      "required": ["kind", "instanceId"],
+      "properties": {
+        "kind": { "const": "useExpend" },
+        "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+      },
+      "additionalProperties": false
+    },
+    "useSelfSacrifice": {
+      "description": "Sacrificar la propia carta en juego para aplicar su habilidad de sacrificio (DR-13).",
+      "type": "object",
+      "required": ["kind", "instanceId"],
+      "properties": {
+        "kind": { "const": "useSelfSacrifice" },
+        "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+      },
+      "additionalProperties": false
+    },
+    "buyFromRow": {
+      "description": "Comprar una carta de la fila de mercado (DR-22; punto sin retorno).",
+      "type": "object",
+      "required": ["kind", "source", "instanceId"],
+      "properties": {
+        "kind": { "const": "buy" },
+        "source": { "const": "row" },
+        "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+      },
+      "additionalProperties": false
+    },
+    "buyFireGem": {
+      "description": "Comprar una gema de fuego (DR-24; se puede deshacer, DR-51).",
+      "type": "object",
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": { "const": "buy" },
+        "source": { "const": "fireGems" }
+      },
+      "additionalProperties": false
+    },
+    "attack": {
+      "description": "Gastar amount de combate contra el rival o un campeón rival (DR-30). Se rechaza con cartas en la mano (DR-36).",
+      "type": "object",
+      "required": ["kind", "target", "amount"],
+      "properties": {
+        "kind": { "const": "attack" },
+        "target": { "$ref": "common.schema.json#/$defs/attackTarget" },
+        "amount": { "type": "integer", "minimum": 1, "maximum": 999 }
+      },
+      "additionalProperties": false
+    },
+    "choose": {
+      "description": "Resolver la elección pendiente (RF-23). optionIds vacío: rechazar un efecto opcional (solo si min es 0).",
+      "type": "object",
+      "required": ["kind", "choiceId", "optionIds"],
+      "properties": {
+        "kind": { "const": "choose" },
+        "choiceId": { "$ref": "common.schema.json#/$defs/choiceId" },
+        "optionIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": { "$ref": "common.schema.json#/$defs/optionId" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "discardForced": {
+      "description": "Confirmar los descartes forzados pendientes al comienzo del turno (RF-26, DR-07 paso 4): exactamente min(pendientes, cartas en la mano) cartas de la mano.",
+      "type": "object",
+      "required": ["kind", "choiceId", "instanceIds"],
+      "properties": {
+        "kind": { "const": "discardForced" },
+        "choiceId": { "$ref": "common.schema.json#/$defs/choiceId" },
+        "instanceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": { "$ref": "common.schema.json#/$defs/instanceId" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "undo": {
+      "description": "Deshacer la última acción del turno propio, hasta el último punto sin retorno (RF-28). Respuesta: s2c.undone.",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "const": "undo" }
+      },
+      "additionalProperties": false
+    },
+    "endTurn": {
+      "description": "Terminar el turno (RF-24). Con confirmWarnings false y algo pendiente, el servidor no termina el turno y responde s2c.endTurnWarning; con true, lo termina.",
+      "type": "object",
+      "required": ["kind", "confirmWarnings"],
+      "properties": {
+        "kind": { "const": "endTurn" },
+        "confirmWarnings": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

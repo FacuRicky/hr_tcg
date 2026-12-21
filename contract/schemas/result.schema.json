@@ -1,0 +1,95 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/result.schema.json",
+  "title": "Resultado de partida",
+  "description": "Dialecto: JSON Schema 2020-12. Resultado que cada jugador guarda en su historial en user:// (RF-31, RF-32; ADR 001, sección 3.11). Pensado para subirlo después a la API de récords (DF-03); matchId evita duplicados.",
+  "$ref": "#/$defs/matchResult",
+  "$defs": {
+    "participant": {
+      "type": "object",
+      "required": ["seat", "team", "playerId", "name", "finalHealth"],
+      "properties": {
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "team": { "$ref": "common.schema.json#/$defs/team" },
+        "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "name": { "$ref": "common.schema.json#/$defs/playerName" },
+        "finalHealth": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "matchResult": {
+      "type": "object",
+      "required": [
+        "schemaVersion", "matchId", "mode", "startedAtUtc", "endedAtUtc", "config",
+        "cardDataVersion", "participants", "outcome", "reason", "turns", "signature"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "matchId": {
+          "description": "UUID generado por backend/Server/ al crear la partida, nunca por el motor.",
+          "$ref": "common.schema.json#/$defs/uuid"
+        },
+        "mode": { "$ref": "common.schema.json#/$defs/matchMode" },
+        "startedAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+        "endedAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+        "config": { "$ref": "config.schema.json#/$defs/matchConfig" },
+        "cardDataVersion": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "participants": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "outcome": {
+          "description": "win: ganó el equipo winnerTeam. draw: empate (solo con timeLimit48h y la misma vida, RF-09).",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["kind", "winnerTeam"],
+              "properties": {
+                "kind": { "const": "win" },
+                "winnerTeam": { "$ref": "common.schema.json#/$defs/team" }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["kind"],
+              "properties": {
+                "kind": { "const": "draw" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "reason": { "$ref": "common.schema.json#/$defs/endReason" },
+        "turns": {
+          "description": "Turnos jugados, incluidos los perdidos (DR-07).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "signature": {
+          "description": "Reservado para la firma del resultado (DF-01). Siempre null en el MVP.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["algorithm", "keyId", "value"],
+              "properties": {
+                "algorithm": { "type": "string", "minLength": 1, "maxLength": 32 },
+                "keyId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                "value": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": { "outcome": { "properties": { "kind": { "const": "draw" } } } }
+      },
+      "then": {
+        "properties": { "reason": { "const": "timeLimit48h" } }
+      }
+    }
+  }
+}

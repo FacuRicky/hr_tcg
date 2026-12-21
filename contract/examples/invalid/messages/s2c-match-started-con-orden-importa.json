@@ -1,0 +1,150 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.matchStarted",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-0000000000f1",
+  "payload": {
+    "config": {
+      "mode": "timed",
+      "turnLimitSeconds": 60,
+      "marketRowSize": 5,
+      "fireGemCount": 16,
+      "fatigue": { "startTurn": 40, "damage": 1 },
+      "players": [
+        {
+          "seat": 0,
+          "team": 0,
+          "startingDeck": [
+            { "cardId": "gold", "count": 7 },
+            { "cardId": "ruby", "count": 1 },
+            { "cardId": "dagger", "count": 1 },
+            { "cardId": "shortsword", "count": 1 }
+          ],
+          "startingHealth": 50,
+          "powers": []
+        },
+        {
+          "seat": 1,
+          "team": 1,
+          "startingDeck": [
+            { "cardId": "gold", "count": 7 },
+            { "cardId": "ruby", "count": 1 },
+            { "cardId": "dagger", "count": 1 },
+            { "cardId": "shortsword", "count": 1 }
+          ],
+          "startingHealth": 50,
+          "powers": []
+        }
+      ],
+      "cardData": {
+        "dataVersion": "base-1",
+        "hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+      }
+    },
+    "players": [
+      { "seat": 0, "team": 0, "playerId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "name": "Ana" },
+      { "seat": 1, "team": 1, "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "name": "Bruno" }
+    ],
+    "firstSeat": 0,
+    "cards": [
+      {
+        "id": "death-touch",
+        "name": "Toque mortal",
+        "originalName": "Death Touch",
+        "faction": "necros",
+        "type": "action",
+        "cost": 1,
+        "subtypes": ["curse"],
+        "marketCopies": 3,
+        "orderMatters": true,
+        "abilities": [
+          {
+            "trigger": "onPlay",
+            "effects": [
+              { "op": "gainCombat", "amount": 2 },
+              { "op": "sacrificeCards", "from": ["hand", "discard"], "min": 0, "max": 1 }
+            ]
+          },
+          { "trigger": "ally", "effects": [{ "op": "gainCombat", "amount": 2 }] }
+        ]
+      }
+    ],
+    "view": {
+      "matchId": "3f2b8c1e-5a4d-4e7f-9b21-6c0d8e9f1a23",
+      "viewerSeat": 0,
+      "turnNumber": 1,
+      "activeSeat": 0,
+      "phase": "main",
+      "damageMultiplier": 1,
+      "marketExhaustedAtTurn": null,
+      "players": [
+        {
+          "seat": 0,
+          "team": 0,
+          "playerId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "name": "Ana",
+          "connected": true,
+          "health": 50,
+          "startingHealth": 50,
+          "hand": [
+            { "instanceId": "c001", "cardId": "gold" },
+            { "instanceId": "c002", "cardId": "gold" },
+            { "instanceId": "c008", "cardId": "ruby" }
+          ],
+          "handCount": 3,
+          "deckCount": 7,
+          "discard": [],
+          "inPlay": [],
+          "gold": 0,
+          "combat": 0,
+          "pendingForcedDiscards": 0,
+          "buyModifier": null
+        },
+        {
+          "seat": 1,
+          "team": 1,
+          "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "name": "Bruno",
+          "connected": true,
+          "health": 50,
+          "startingHealth": 50,
+          "handCount": 5,
+          "deckCount": 5,
+          "discard": [],
+          "inPlay": [],
+          "gold": 0,
+          "combat": 0,
+          "pendingForcedDiscards": 0,
+          "buyModifier": null
+        }
+      ],
+      "market": {
+        "row": [
+          { "instanceId": "m041", "cardId": "profit" },
+          { "instanceId": "m070", "cardId": "death-cultist" },
+          { "instanceId": "m033", "cardId": "man-at-arms" },
+          { "instanceId": "m090", "cardId": "spark" },
+          { "instanceId": "m060", "cardId": "street-thug" }
+        ],
+        "deckCount": 75,
+        "fireGemsCount": 16,
+        "sacrificePile": []
+      },
+      "pendingChoice": null,
+      "validActions": [
+        { "kind": "playCard", "instanceId": "c001" },
+        { "kind": "playCard", "instanceId": "c002" },
+        { "kind": "playCard", "instanceId": "c008" },
+        { "kind": "playAll" }
+      ],
+      "highlights": { "expendAvailable": [], "orderMatters": [] },
+      "playAll": { "available": true },
+      "canUndo": false,
+      "canEndTurn": false,
+      "endTurnWarnings": null,
+      "timer": { "limitMs": 60000, "remainingMs": 60000 },
+      "pause": null,
+      "freeMatch": null
+    },
+    "reconnected": false
+  }
+}

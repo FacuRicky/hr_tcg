@@ -1,0 +1,16 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.hello",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-000000000006",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+    "matchCredential": "Mc7Nb6Vx5Cz4La3Ks2Jd1Hf0Gg9Fh8Dj7Sk6Al5Qw4E",
+    "copy": {
+      "lastTurnNumber": 12,
+      "publicHash": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+      "updatedAtUtc": "2026-03-02T19:58:10Z"
+    },
+    "pendingOutgoing": 0
+  }
+}

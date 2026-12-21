@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "c2s.action",
+  "messageId": "0e7c1a52-0000-4a2b-8c3d-000000000015",
+  "payload": {
+    "action": { "kind": "buy", "source": "fireGems" }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.endTurnWarning",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-000000000008",
+  "correlationId": "0e7c1a52-0000-4a2b-8c3d-00000000001a",
+  "payload": {
+    "warnings": {
+      "unusedExpend": ["m060"],
+      "unspentCombat": 4,
+      "affordablePurchases": true
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "base-1",
+  "testOnly": false,
+  "cards": [
+    {
+      "id": "test-earthquake",
+      "name": "PRUEBA-Terremoto",
+      "originalName": "TEST-Earthquake",
+      "faction": "none",
+      "type": "action",
+      "cost": 0,
+      "subtypes": [],
+      "marketCopies": 0,
+      "abilities": [
+        {
+          "trigger": "onPlay",
+          "effects": [
+            { "op": "stun", "target": { "owner": "opponent", "mode": "all" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

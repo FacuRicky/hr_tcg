@@ -1,0 +1,11 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.surrender",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-000000000009",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "seat": 1,
+    "surrenderedAtUtc": "2026-03-03T08:15:00Z",
+    "afterTurnNumber": 13
+  }
+}

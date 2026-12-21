@@ -1,0 +1,327 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/s2c.schema.json",
+  "title": "Mensajes servidor → cliente",
+  "description": "Dialecto: JSON Schema 2020-12. Mensajes que el servidor de partida envía a cada cliente (diseño, sección 8). Cada jugador recibe su propia vista y su versión filtrada de los eventos.",
+  "oneOf": [
+    { "$ref": "#/$defs/joinAccepted" },
+    { "$ref": "#/$defs/joinRejected" },
+    { "$ref": "#/$defs/matchStarted" },
+    { "$ref": "#/$defs/update" },
+    { "$ref": "#/$defs/actionRejected" },
+    { "$ref": "#/$defs/choiceRequested" },
+    { "$ref": "#/$defs/playAllStopped" },
+    { "$ref": "#/$defs/endTurnWarning" },
+    { "$ref": "#/$defs/undone" },
+    { "$ref": "#/$defs/turnLog" },
+    { "$ref": "#/$defs/opponentConnection" },
+    { "$ref": "#/$defs/paused" },
+    { "$ref": "#/$defs/resumed" },
+    { "$ref": "#/$defs/matchEnded" },
+    { "$ref": "#/$defs/matchAborted" }
+  ],
+  "$defs": {
+    "playerInfo": {
+      "type": "object",
+      "required": ["seat", "team", "playerId", "name"],
+      "properties": {
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "team": { "$ref": "common.schema.json#/$defs/team" },
+        "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "name": { "$ref": "common.schema.json#/$defs/playerName" }
+      },
+      "additionalProperties": false
+    },
+    "joinAccepted": {
+      "description": "s2c.joinAccepted: respuesta a c2s.join o c2s.rejoin. Incluye la credencial de reconexión (D-54) y los nombres de los jugadores (RF-03).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.joinAccepted" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "seat", "reconnectCredential", "reconnected", "players"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "seat": { "$ref": "common.schema.json#/$defs/seat" },
+            "reconnectCredential": { "$ref": "common.schema.json#/$defs/secret256" },
+            "reconnected": { "type": "boolean" },
+            "players": {
+              "description": "Jugadores ya unidos.",
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/playerInfo" }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "joinRejected": {
+      "description": "s2c.joinRejected: la unión no se aceptó. El servidor cierra la conexión después de enviarlo. correlationId es obligatorio (messageId del c2s.join o c2s.rejoin rechazado), salvo con join-timeout (no llegó ningún mensaje) y malformed-message (no se pudo leer el messageId).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.joinRejected" },
+        "payload": {
+          "type": "object",
+          "required": ["error"],
+          "properties": {
+            "error": { "$ref": "common.schema.json#/$defs/problem" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "object",
+                "properties": { "code": { "enum": ["join-timeout", "malformed-message"] } }
+              }
+            }
+          }
+        }
+      },
+      "else": { "type": "object", "required": ["correlationId"] }
+    },
+    "matchStarted": {
+      "description": "s2c.matchStarted: la partida empieza (RF-03) o el jugador vuelve a ella (reconnected true). Trae la configuración, las definiciones públicas de cartas (sin la marca orderMatters) y la vista inicial.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.matchStarted" },
+        "payload": {
+          "type": "object",
+          "required": ["config", "players", "firstSeat", "cards", "view", "reconnected"],
+          "properties": {
+            "config": { "$ref": "config.schema.json#/$defs/matchConfig" },
+            "players": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "$ref": "#/$defs/playerInfo" }
+            },
+            "firstSeat": {
+              "description": "Quién empieza, sorteado por el servidor (D-15).",
+              "$ref": "common.schema.json#/$defs/seat"
+            },
+            "cards": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "cards.schema.json#/$defs/publicCardDefinition" }
+            },
+            "view": { "$ref": "view.schema.json#/$defs/playerView" },
+            "reconnected": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "update": {
+      "description": "s2c.update: eventos de una jugada aceptada o de algo que hizo el servidor (comienzo de turno, tiempo agotado) y la vista nueva. Se envía a los dos jugadores, cada uno con su versión.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.update" },
+        "payload": {
+          "type": "object",
+          "required": ["events", "view"],
+          "properties": {
+            "events": {
+              "type": "array",
+              "items": { "$ref": "events.schema.json#/$defs/event" }
+            },
+            "view": { "$ref": "view.schema.json#/$defs/playerView" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "actionRejected": {
+      "description": "s2c.actionRejected: la jugada no es válida; el estado no cambió (CL-11).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.actionRejected" },
+        "payload": {
+          "type": "object",
+          "required": ["error"],
+          "properties": {
+            "error": { "$ref": "common.schema.json#/$defs/problem" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "choiceRequested": {
+      "description": "s2c.choiceRequested: un efecto pide elegir (RF-23). Solo al jugador que elige. La misma elección viene en view.pendingChoice.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.choiceRequested" },
+        "payload": {
+          "type": "object",
+          "required": ["choice"],
+          "properties": {
+            "choice": { "$ref": "view.schema.json#/$defs/choice" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "playAllStopped": {
+      "description": "s2c.playAllStopped: Jugar todas no jugó nada porque hay cartas con la marca en la mano (cancelled) o se detuvo porque entró una por un robo (stopped). Solo al jugador activo (RF-24c). No dice por qué esas cartas: el jugador no ve la marca.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.playAllStopped" },
+        "payload": {
+          "type": "object",
+          "required": ["outcome", "playedCount", "highlight"],
+          "properties": {
+            "outcome": { "type": "string", "enum": ["cancelled", "stopped"] },
+            "playedCount": { "type": "integer", "minimum": 0 },
+            "highlight": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "common.schema.json#/$defs/instanceId" }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "endTurnWarning": {
+      "description": "s2c.endTurnWarning: respuesta a endTurn con confirmWarnings false cuando hay algo pendiente (RF-24). El turno no terminó.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.endTurnWarning" },
+        "payload": {
+          "type": "object",
+          "required": ["warnings"],
+          "properties": {
+            "warnings": { "$ref": "view.schema.json#/$defs/endTurnWarnings" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "undone": {
+      "description": "s2c.undone: se deshizo la última acción (RF-28). undoneSeqs: eventos del registro del turno que dejan de valer. A los dos jugadores.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.undone" },
+        "payload": {
+          "type": "object",
+          "required": ["undoneSeqs", "view"],
+          "properties": {
+            "undoneSeqs": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "integer", "minimum": 1 }
+            },
+            "view": { "$ref": "view.schema.json#/$defs/playerView" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "turnLog": {
+      "description": "s2c.turnLog: registro exacto del turno terminado, sin las jugadas deshechas, para la repetición (RF-27, RF-27b). A los dos jugadores, cada uno con su versión filtrada.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.turnLog" },
+        "payload": { "$ref": "#/$defs/turnLogPayload" }
+      }
+    },
+    "turnLogPayload": {
+      "type": "object",
+      "required": ["turnNumber", "seat", "events"],
+      "properties": {
+        "turnNumber": { "type": "integer", "minimum": 1 },
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "events.schema.json#/$defs/event" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "opponentConnection": {
+      "description": "s2c.opponentConnection: otro jugador se desconectó o volvió (RF-05, RF-05b).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.opponentConnection" },
+        "payload": {
+          "type": "object",
+          "required": ["seat", "connected"],
+          "properties": {
+            "seat": { "$ref": "common.schema.json#/$defs/seat" },
+            "connected": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "paused": {
+      "description": "s2c.paused: la partida con tiempo se pausa por desconexión (RF-05). Se envía al empezar la pausa y cada vez que cambia (por ejemplo, al terminar la cuenta atrás de 30 s).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.paused" },
+        "payload": {
+          "type": "object",
+          "required": ["pause"],
+          "properties": {
+            "pause": { "$ref": "view.schema.json#/$defs/pauseState" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "resumed": {
+      "description": "s2c.resumed: termina la pausa porque el desconectado volvió (RF-05b). Sigue el turno del jugador conectado, con su límite completo (D-47).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.resumed" },
+        "payload": {
+          "type": "object",
+          "required": ["view"],
+          "properties": {
+            "view": { "$ref": "view.schema.json#/$defs/playerView" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "matchEnded": {
+      "description": "s2c.matchEnded: la partida terminó (RF-30). El cliente guarda result en su historial (RF-31).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.matchEnded" },
+        "payload": {
+          "type": "object",
+          "required": ["result"],
+          "properties": {
+            "result": { "$ref": "result.schema.json#/$defs/matchResult" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "matchAborted": {
+      "description": "s2c.matchAborted: la partida termina sin resultado guardado. hostLeft: el anfitrión cierra el juego (D-25, CL-14). Si la conexión se corta sin este mensaje, el invitado lo trata igual.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "s2c.matchAborted" },
+        "payload": {
+          "type": "object",
+          "required": ["reason"],
+          "properties": {
+            "reason": { "type": "string", "enum": ["hostLeft"] }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

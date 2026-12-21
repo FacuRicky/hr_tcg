@@ -1,0 +1,419 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/p2p.schema.json",
+  "title": "Mensajes juego ↔ juego de la partida libre",
+  "description": "Dialecto: JSON Schema 2020-12. Mensajes entre los dos juegos de una partida libre (ADR 002). Viajan por ENet con DTLS entre el adaptador de red de cada juego; la sesión de backend/Server/ los arma y los valida. Ninguno contiene la mano, el orden del mazo ni la semilla propia de un jugador.",
+  "oneOf": [
+    { "$ref": "#/$defs/join" },
+    { "$ref": "#/$defs/joinRejected" },
+    { "$ref": "#/$defs/createOffer" },
+    { "$ref": "#/$defs/seedContribution" },
+    { "$ref": "#/$defs/seedReveal" },
+    { "$ref": "#/$defs/createConfirmed" },
+    { "$ref": "#/$defs/hello" },
+    { "$ref": "#/$defs/turn" },
+    { "$ref": "#/$defs/turnAck" },
+    { "$ref": "#/$defs/surrender" },
+    { "$ref": "#/$defs/surrenderAck" },
+    { "$ref": "#/$defs/syncState" },
+    { "$ref": "#/$defs/syncAck" },
+    { "$ref": "#/$defs/error" }
+  ],
+  "$defs": {
+    "peerPlayer": {
+      "type": "object",
+      "required": ["seat", "playerId", "name"],
+      "properties": {
+        "seat": { "$ref": "common.schema.json#/$defs/seat" },
+        "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+        "name": { "$ref": "common.schema.json#/$defs/playerName" }
+      },
+      "additionalProperties": false
+    },
+    "copyStatus": {
+      "description": "Estado de una copia local para decidir cuál es la más nueva (D-57): mayor lastTurnNumber; si empatan, updatedAtUtc más reciente; si también empatan, gana la copia del creador (D-67).",
+      "type": "object",
+      "required": ["lastTurnNumber", "publicHash", "updatedAtUtc"],
+      "properties": {
+        "lastTurnNumber": {
+          "description": "Último turno terminado que contiene la copia (0 antes del primer turno).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "publicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+        "updatedAtUtc": {
+          "description": "Última vez que cambió el estado de la copia, con el reloj de su juego.",
+          "$ref": "common.schema.json#/$defs/utcDateTime"
+        }
+      },
+      "additionalProperties": false
+    },
+    "join": {
+      "description": "p2p.join: el invitado se une a la creación de una partida libre con el token de la invitación (mode free). Mismas reglas que c2s.join: primer mensaje, plazo de 10 s, un solo uso.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.join" },
+        "payload": {
+          "type": "object",
+          "required": ["token", "player", "cardData"],
+          "properties": {
+            "token": { "$ref": "common.schema.json#/$defs/secret256" },
+            "player": {
+              "type": "object",
+              "required": ["playerId", "name"],
+              "properties": {
+                "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+                "name": { "$ref": "common.schema.json#/$defs/playerName" }
+              },
+              "additionalProperties": false
+            },
+            "cardData": { "$ref": "c2s.schema.json#/$defs/cardDataInfo" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "joinRejected": {
+      "description": "p2p.joinRejected: el creador rechaza la unión o la reconexión (token, credencial, versión o datos de cartas). Cierra la conexión después. correlationId es obligatorio (messageId del p2p.join o p2p.hello rechazado), salvo con join-timeout (no llegó ningún mensaje) y malformed-message (no se pudo leer el messageId).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.joinRejected" },
+        "payload": {
+          "type": "object",
+          "required": ["error"],
+          "properties": {
+            "error": { "$ref": "common.schema.json#/$defs/problem" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "object",
+                "properties": { "code": { "enum": ["join-timeout", "malformed-message"] } }
+              }
+            }
+          }
+        }
+      },
+      "else": { "type": "object", "required": ["correlationId"] }
+    },
+    "createOffer": {
+      "description": "p2p.createOffer: el creador envía la configuración, la fecha de creación, la credencial de partida y el compromiso de su aporte a la semilla del mercado (ADR 002, sección 3.2, pasos 2 y 5).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.createOffer" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "config", "createdAtUtc", "players", "matchCredential", "seedCommitment"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "config": { "$ref": "config.schema.json#/$defs/matchConfig" },
+            "createdAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+            "players": {
+              "description": "Asiento de cada jugador. El creador es el asiento 0.",
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "$ref": "#/$defs/peerPlayer" }
+            },
+            "matchCredential": {
+              "description": "Credencial de partida del invitado para las conexiones siguientes, válida hasta que la partida libre termina.",
+              "$ref": "common.schema.json#/$defs/secret256"
+            },
+            "seedCommitment": {
+              "description": "SHA-256 del aporte a del creador (los 32 bytes decodificados).",
+              "$ref": "common.schema.json#/$defs/sha256Hex"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "seedContribution": {
+      "description": "p2p.seedContribution: el invitado envía su aporte b.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.seedContribution" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "contribution"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "contribution": { "$ref": "common.schema.json#/$defs/secret256" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "seedReveal": {
+      "description": "p2p.seedReveal: el creador revela su aporte a. El invitado comprueba que SHA-256(a) coincide con seedCommitment; si no, responde p2p.error seed-commitment-mismatch. Semilla del mercado: SHA-256(a || b).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.seedReveal" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "contribution"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "contribution": { "$ref": "common.schema.json#/$defs/secret256" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "createConfirmed": {
+      "description": "p2p.createConfirmed: el invitado preparó su copia y envía la huella del estado público inicial. Si coincide con la del creador, los dos guardan la copia y la partida queda creada.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.createConfirmed" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "publicHash"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "publicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "hello": {
+      "description": "p2p.hello: primer mensaje de cada sesión después de la creación. El invitado lo envía con su credencial de partida; el creador responde con otro p2p.hello sin credencial. Con los dos estados, el que tiene movimientos pendientes los envía y, si las copias no coinciden, la más nueva envía p2p.syncState (D-57).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.hello" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "playerId", "copy", "pendingOutgoing"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "playerId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "matchCredential": { "$ref": "common.schema.json#/$defs/secret256" },
+            "copy": { "$ref": "#/$defs/copyStatus" },
+            "pendingOutgoing": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "turn": {
+      "description": "p2p.turn: registro de un turno terminado, con lo revelado (ADR 002, sección 3.3). Los eventos van en la versión para el rival: robos y rebarajados solo como cantidad; las cartas que pasan a una zona pública, con su identidad. La entrega es idempotente por turnNumber.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.turn" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "turnNumber", "seat", "endedAtUtc", "prevPublicHash", "publicHash", "events"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "turnNumber": { "type": "integer", "minimum": 1 },
+            "seat": { "$ref": "common.schema.json#/$defs/seat" },
+            "endedAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+            "prevPublicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+            "publicHash": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+            "events": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "events.schema.json#/$defs/event" }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "turnAck": {
+      "description": "p2p.turnAck: respuesta a p2p.turn. El receptor comprueba en este orden (ADR 002, sección 3.4): 1) turnNumber ya aplicado: repite el acuse que dio; 2) plazo de 48 horas con su reloj: outOfTime, no lo aplica y no cuenta (D-48, error turn-out-of-time); 3) turnNumber distinto del siguiente esperado: outOfOrder, no lo aplica (turn-out-of-order); 4) prevPublicHash distinto de la huella de su copia: diverged, no lo aplica (previous-hash-mismatch); 5) algún evento no es legal en su copia: diverged, no lo aplica (illegal-turn); 6) lo aplica y calcula la huella: applied si coincide con publicHash; si no, diverged con el turno aplicado y sin error. Con diverged se resuelve con la copia más nueva (D-57): si no lo aplicó, gana la del remitente (tiene un turno más).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.turnAck" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "turnNumber", "status", "copy"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "turnNumber": { "type": "integer", "minimum": 1 },
+            "status": { "type": "string", "enum": ["applied", "diverged", "outOfTime", "outOfOrder"] },
+            "copy": {
+              "description": "Estado de la copia del receptor después de procesar el turno.",
+              "$ref": "#/$defs/copyStatus"
+            },
+            "error": {
+              "description": "Motivo cuando el turno no se aplicó: turn-out-of-time, turn-out-of-order, previous-hash-mismatch o illegal-turn. Se omite con applied y con diverged por huella final distinta (el turno sí se aplicó).",
+              "$ref": "common.schema.json#/$defs/problem"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "surrender": {
+      "description": "p2p.surrender: rendición de un jugador de la partida libre (RF-06). Viaja como movimiento pendiente si el rival no está conectado y cuenta como rendición aunque se entregue después de las 48 horas (D-58).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.surrender" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "seat", "surrenderedAtUtc", "afterTurnNumber"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "seat": { "$ref": "common.schema.json#/$defs/seat" },
+            "surrenderedAtUtc": { "$ref": "common.schema.json#/$defs/utcDateTime" },
+            "afterTurnNumber": {
+              "description": "Último turno terminado en la copia del que se rinde.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "surrenderAck": {
+      "description": "p2p.surrenderAck: el receptor registró la rendición y guardó el resultado.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.surrenderAck" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "syncState": {
+      "description": "p2p.syncState: la copia más nueva pisa a la otra (D-57). Envía la proyección pública de su estado al final de copy.lastTurnNumber. El receptor toma de ella lo público común y conserva su mano y su mazo; el algoritmo está en contract/README.md, sección 10.5 (D-67).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.syncState" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "copy", "projection"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "copy": { "$ref": "#/$defs/copyStatus" },
+            "projection": { "$ref": "public-projection.schema.json#/$defs/publicProjection" }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "syncAck": {
+      "description": "p2p.syncAck: el receptor aplicó la proyección (contract/README.md, sección 10.5). applied: la proyección no necesitó correcciones y las cantidades de su mano y su mazo coinciden. adjusted: manda ownerCounts (siempre las suyas) y la lista ordenada de corrections; la copia ganadora las aplica en ese orden (D-67). copy: estado de la copia del receptor después de aplicar; la ganadora comprueba que su huella queda igual.",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.syncAck" },
+        "payload": {
+          "type": "object",
+          "required": ["matchId", "status", "copy"],
+          "properties": {
+            "matchId": { "$ref": "common.schema.json#/$defs/uuid" },
+            "status": { "type": "string", "enum": ["applied", "adjusted"] },
+            "copy": { "$ref": "#/$defs/copyStatus" },
+            "ownerCounts": {
+              "description": "Cantidad de cartas de la mano y del mazo del receptor en su copia. Mandan sobre las de la proyección: lo privado lo decide su dueño.",
+              "type": "object",
+              "required": ["seat", "handCount", "deckCount"],
+              "properties": {
+                "seat": { "$ref": "common.schema.json#/$defs/seat" },
+                "handCount": { "type": "integer", "minimum": 0 },
+                "deckCount": { "type": "integer", "minimum": 0 }
+              },
+              "additionalProperties": false
+            },
+            "corrections": {
+              "description": "Correcciones del receptor sobre la proyección, en el orden en que las aplicó (pasos 5 y 6 de la sección 10.5). Puede estar vacía si solo cambian las cantidades.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/syncCorrection" }
+            }
+          },
+          "additionalProperties": false,
+          "if": {
+            "type": "object",
+            "properties": { "status": { "const": "adjusted" } }
+          },
+          "then": { "type": "object", "required": ["ownerCounts", "corrections"] },
+          "else": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                { "required": ["ownerCounts"] },
+                { "required": ["corrections"] }
+              ]
+            }
+          }
+        }
+      },
+      "required": ["correlationId"]
+    },
+    "syncCorrection": {
+      "description": "Una corrección de la sección 10.5. removed: la instancia se quita de la zona indicada (de la fila se quita dejando el hueco en null; si la zona la tiene dos veces, se quita la última aparición). addedToOwnerDiscard: una carta propia del receptor que en su copia estaba en una zona pública y la proyección no tiene en ninguna; va al final del descarte del receptor.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["change", "reason", "zone", "instanceId"],
+          "properties": {
+            "change": { "const": "removed" },
+            "reason": {
+              "description": "duplicate: la instancia ya apareció antes en el recorrido. inOwnerPrivateZone: el receptor la tiene en su mano o su mazo. unknownInstance: está en una zona pública del receptor y no es una carta suya.",
+              "type": "string",
+              "enum": ["duplicate", "inOwnerPrivateZone", "unknownInstance"]
+            },
+            "zone": { "type": "string", "enum": ["inPlay", "discard", "marketRow", "marketDeck", "sacrificePile"] },
+            "seat": {
+              "description": "Obligatorio con zone inPlay o discard: de qué jugador es la zona.",
+              "$ref": "common.schema.json#/$defs/seat"
+            },
+            "instanceId": { "$ref": "common.schema.json#/$defs/instanceId" }
+          },
+          "additionalProperties": false,
+          "if": {
+            "type": "object",
+            "properties": { "zone": { "enum": ["inPlay", "discard"] } }
+          },
+          "then": { "type": "object", "required": ["seat"] },
+          "else": { "type": "object", "not": { "required": ["seat"] } }
+        },
+        {
+          "type": "object",
+          "required": ["change", "reason", "seat", "card"],
+          "properties": {
+            "change": { "const": "addedToOwnerDiscard" },
+            "reason": { "const": "missingFromProjection" },
+            "seat": { "$ref": "common.schema.json#/$defs/seat" },
+            "card": { "$ref": "common.schema.json#/$defs/cardRef" }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "error": {
+      "description": "p2p.error: error que no tiene respuesta propia (por ejemplo seed-commitment-mismatch, unknown-match, malformed-message).",
+      "$ref": "common.schema.json#/$defs/envelope",
+      "properties": {
+        "type": { "const": "p2p.error" },
+        "payload": {
+          "type": "object",
+          "required": ["error"],
+          "properties": {
+            "error": { "$ref": "common.schema.json#/$defs/problem" }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "$id": "https://github.com/FacuRicky/hr_tcg/contract/v1/cards.schema.json",
+  "title": "Archivo de datos de cartas",
+  "description": "Dialecto: JSON Schema 2020-12. Esquema de los JSON de cartas que carga el motor (ADR 001, sección 3.9; RF-40). Un archivo con testOnly true contiene solo cartas de prueba (id con prefijo test-) y el juego no lo carga.",
+  "$ref": "#/$defs/cardFile",
+  "$defs": {
+    "cardFile": {
+      "type": "object",
+      "required": ["schemaVersion", "dataVersion", "testOnly", "cards"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "dataVersion": {
+          "description": "Versión de los datos de cartas. Cambia con cada cambio de equilibrio; va en la configuración y en el resultado.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "testOnly": {
+          "description": "true: archivo de cartas de prueba, que solo cargan los tests.",
+          "type": "boolean"
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/cardDefinition" }
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": { "testOnly": { "const": true } }
+      },
+      "then": {
+        "properties": {
+          "cards": { "items": { "properties": { "id": { "pattern": "^test-" } } } }
+        }
+      },
+      "else": {
+        "properties": {
+          "cards": { "items": { "properties": { "id": { "not": { "pattern": "^test-" } } } } }
+        }
+      }
+    },
+    "faction": {
+      "description": "Identificador interno de la facción. Nombres en pantalla: Imperio, Gremio, Necros, Salvajes (D-50).",
+      "type": "string",
+      "enum": ["imperial", "guild", "necros", "wild", "none"]
+    },
+    "cardType": {
+      "type": "string",
+      "enum": ["action", "item", "champion"]
+    },
+    "cardCore": {
+      "description": "Campos de una definición de carta que puede ver el cliente. No fija additionalProperties: lo cierran cardDefinition y publicCardDefinition con unevaluatedProperties.",
+      "type": "object",
+      "required": ["id", "name", "originalName", "faction", "type", "cost", "subtypes", "marketCopies", "abilities"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/cardId" },
+        "name": {
+          "description": "Nombre en español que ve el jugador (docs/negocio/nombres-de-cartas.md).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "originalName": {
+          "description": "Nombre original en inglés, para cruzarlo con docs/negocio/hero-realms-referencia.md. No se muestra (RNF-07).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "faction": { "$ref": "#/$defs/faction" },
+        "type": { "$ref": "#/$defs/cardType" },
+        "guard": {
+          "description": "Solo campeones. true si es guardia (DR-32).",
+          "type": "boolean"
+        },
+        "cost": { "type": "integer", "minimum": 0, "maximum": 99 },
+        "defense": {
+          "description": "Solo campeones.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "subtypes": {
+          "description": "Subtipos en inglés y minúsculas (spell, curse, assassin, elf, wolf, orc, rogue, coin, gem, weapon). Ninguna carta del set base los usa en sus reglas.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z]+$" }
+        },
+        "marketCopies": {
+          "description": "Copias en el mazo de mercado. 0 en las cartas básicas.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "supplyPile": {
+          "description": "true si la carta tiene una pila propia siempre comprable, fuera de la fila (la gema de fuego, DR-24). La cantidad la fija la configuración (fireGemCount).",
+          "type": "boolean"
+        },
+        "sacrificeTo": {
+          "description": "Adónde va la carta al sacrificarse (DR-13). Por defecto sacrificePile; la gema de fuego vuelve a su pila (supplyPile).",
+          "type": "string",
+          "enum": ["sacrificePile", "supplyPile"]
+        },
+        "abilities": {
+          "description": "Habilidades en el orden del texto de la carta (DR-17). Como máximo una por disparador.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/ability" }
+        }
+      },
+      "if": {
+        "properties": { "type": { "const": "champion" } }
+      },
+      "then": {
+        "required": ["guard", "defense"]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["guard"] },
+            { "required": ["defense"] }
+          ]
+        }
+      }
+    },
+    "cardDefinition": {
+      "description": "Definición completa, la que carga el motor. Incluye la marca oculta orderMatters.",
+      "$ref": "#/$defs/cardCore",
+      "properties": {
+        "orderMatters": {
+          "description": "Marca oculta \"orden importa\" (RF-24c, D-35). Por defecto false. La llevan solo las 7 cartas de docs/negocio/cartas-orden-importa.md. Nunca se envía al cliente.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "publicCardDefinition": {
+      "description": "Definición que se envía al cliente para dibujar la carta: igual que cardDefinition pero sin orderMatters.",
+      "$ref": "#/$defs/cardCore",
+      "unevaluatedProperties": false
+    },
+    "trigger": {
+      "description": "onPlay: efectos de arriba, automáticos al jugar. ally: aliado de facción, automático (DR-12). expend: gasto del campeón, acción accionable manual (DR-11). selfSacrifice: autosacrificio, acción accionable manual (DR-13). Qué es automático y qué es manual lo fija el disparador; no hay un campo aparte (RF-22).",
+      "type": "string",
+      "enum": ["onPlay", "ally", "expend", "selfSacrifice"]
+    },
+    "ability": {
+      "type": "object",
+      "required": ["trigger", "effects"],
+      "properties": {
+        "trigger": { "$ref": "#/$defs/trigger" },
+        "effects": {
+          "description": "Efectos en el orden del texto. Cada uno se resuelve completo antes del siguiente (DR-17).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/effect" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "counter": {
+      "description": "Cuenta de cartas propias en juego. Un efecto con per se recalcula cada vez que entra una carta de las que cuenta (DR-19).",
+      "type": "object",
+      "required": ["cardType", "excludeSelf"],
+      "properties": {
+        "cardType": {
+          "description": "any: cualquier carta en juego.",
+          "type": "string",
+          "enum": ["any", "champion"]
+        },
+        "guardOnly": { "type": "boolean" },
+        "faction": { "$ref": "#/$defs/faction" },
+        "excludeSelf": {
+          "description": "true para \"cada otro\" (Hombre de armas, Maestro Weyan, Chamán lobo).",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "championSelector": {
+      "description": "Campeones sobre los que actúa un efecto. chosen: el jugador elige y respeta los guardias (DR-32, DR-34). all y highestDefense: sin objetivo, ignoran los guardias (DR-33).",
+      "type": "object",
+      "required": ["owner", "mode"],
+      "properties": {
+        "owner": {
+          "description": "opponent: campeones rivales (DR-35, no se aturden campeones propios). self: campeones propios (preparar).",
+          "type": "string",
+          "enum": ["self", "opponent"]
+        },
+        "mode": { "type": "string", "enum": ["chosen", "all", "highestDefense"] },
+        "optional": {
+          "description": "true para \"puedes\" (Rake). Solo con mode chosen.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "effect": {
+      "description": "Lista cerrada de operaciones del motor. Se amplía en el contrato cuando una carta necesita una nueva.",
+      "oneOf": [
+        { "$ref": "#/$defs/effectGain" },
+        { "$ref": "#/$defs/effectDraw" },
+        { "$ref": "#/$defs/effectDiscard" },
+        { "$ref": "#/$defs/effectOpponentDiscards" },
+        { "$ref": "#/$defs/effectStun" },
+        { "$ref": "#/$defs/effectExhaust" },
+        { "$ref": "#/$defs/effectPrepare" },
+        { "$ref": "#/$defs/effectSacrificeCards" },
+        { "$ref": "#/$defs/effectNextBuyDestination" },
+        { "$ref": "#/$defs/effectDiscardToDeckTop" },
+        { "$ref": "#/$defs/effectChooseOne" }
+      ]
+    },
+    "effectGain": {
+      "description": "Ganar oro, combate o vida. Con per, amount se multiplica por la cuenta. La vida respeta el tope (DR-02).",
+      "type": "object",
+      "required": ["op", "amount"],
+      "properties": {
+        "op": { "type": "string", "enum": ["gainGold", "gainCombat", "gainHealth"] },
+        "amount": { "type": "integer", "minimum": 0, "maximum": 99 },
+        "per": { "$ref": "#/$defs/counter" }
+      },
+      "additionalProperties": false
+    },
+    "effectDraw": {
+      "description": "Robar. upTo: el jugador elige cuántas, de 0 a amount. optional: \"puedes robar\". ifDone: efectos que se aplican solo si robó al menos una carta. Robar es punto sin retorno (DR-50).",
+      "type": "object",
+      "required": ["op", "amount"],
+      "properties": {
+        "op": { "const": "draw" },
+        "amount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "upTo": { "type": "boolean" },
+        "optional": { "type": "boolean" },
+        "ifDone": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/effect" } }
+      },
+      "additionalProperties": false
+    },
+    "effectDiscard": {
+      "description": "El propio jugador descarta de su mano. amount sameAsDrawn: tantas como robó el efecto draw que lo contiene (Estampida).",
+      "type": "object",
+      "required": ["op", "amount"],
+      "properties": {
+        "op": { "const": "discard" },
+        "amount": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1, "maximum": 10 },
+            { "const": "sameAsDrawn" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "effectOpponentDiscards": {
+      "description": "Un rival elegido descarta: queda como descarte pendiente y lo resuelve al comienzo de su turno (RF-26, DR-07).",
+      "type": "object",
+      "required": ["op", "amount"],
+      "properties": {
+        "op": { "const": "opponentDiscards" },
+        "amount": { "type": "integer", "minimum": 1, "maximum": 10 }
+      },
+      "additionalProperties": false
+    },
+    "effectStun": {
+      "description": "Aturdir sin gastar combate (DR-34).",
+      "type": "object",
+      "required": ["op", "target"],
+      "properties": {
+        "op": { "const": "stun" },
+        "target": { "$ref": "#/$defs/championSelector" }
+      },
+      "additionalProperties": false
+    },
+    "effectExhaust": {
+      "description": "Gastar un campeón por efecto, sin activar su gasto (DR-14).",
+      "type": "object",
+      "required": ["op", "target"],
+      "properties": {
+        "op": { "const": "exhaust" },
+        "target": { "$ref": "#/$defs/championSelector" }
+      },
+      "additionalProperties": false
+    },
+    "effectPrepare": {
+      "description": "Preparar un campeón propio: vuelve a habilitar su gasto (DR-11).",
+      "type": "object",
+      "required": ["op", "target"],
+      "properties": {
+        "op": { "const": "prepare" },
+        "target": { "$ref": "#/$defs/championSelector" }
+      },
+      "additionalProperties": false
+    },
+    "effectSacrificeCards": {
+      "description": "Sacrificar otras cartas propias de las zonas indicadas (Toque mortal, Lys, Tyrannor). min 0 es \"puedes\". ifDone: efectos si sacrificó al menos una. No es punto sin retorno (DR-50).",
+      "type": "object",
+      "required": ["op", "from", "min", "max"],
+      "properties": {
+        "op": { "const": "sacrificeCards" },
+        "from": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["hand", "discard"] }
+        },
+        "min": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "max": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "ifDone": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/effect" } }
+      },
+      "additionalProperties": false
+    },
+    "effectNextBuyDestination": {
+      "description": "Modificador de compra (DR-16): la próxima carta comprada este turno va a destination. appliesTo action: solo acciones (Soborno).",
+      "type": "object",
+      "required": ["op", "destination", "appliesTo"],
+      "properties": {
+        "op": { "const": "nextBuyDestination" },
+        "destination": { "type": "string", "enum": ["topOfDeck", "hand"] },
+        "appliesTo": { "type": "string", "enum": ["anyCard", "action"] }
+      },
+      "additionalProperties": false
+    },
+    "effectDiscardToDeckTop": {
+      "description": "Poner una carta del propio descarte encima del propio mazo (Atraco, Varrick).",
+      "type": "object",
+      "required": ["op", "cardType", "optional"],
+      "properties": {
+        "op": { "const": "discardToDeckTop" },
+        "cardType": { "type": "string", "enum": ["any", "champion"] },
+        "optional": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "effectChooseOne": {
+      "description": "Opciones \"o\": el jugador elige una y se aplican sus efectos (Matón callejero, Darian).",
+      "type": "object",
+      "required": ["op", "options"],
+      "properties": {
+        "op": { "const": "chooseOne" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/effect" }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

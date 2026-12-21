@@ -1,0 +1,15 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.syncAck",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-00000000000b",
+  "correlationId": "9a4f2c61-0000-4d3e-8f1a-00000000000a",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "status": "applied",
+    "copy": {
+      "lastTurnNumber": 13,
+      "publicHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "updatedAtUtc": "2026-03-02T22:00:09Z"
+    }
+  }
+}

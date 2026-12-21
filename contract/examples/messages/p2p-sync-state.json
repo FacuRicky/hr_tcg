@@ -1,0 +1,113 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.syncState",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-00000000000a",
+  "correlationId": "9a4f2c61-0000-4d3e-8f1a-000000000008",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "copy": {
+      "lastTurnNumber": 13,
+      "publicHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "updatedAtUtc": "2026-03-02T22:00:04Z"
+    },
+    "projection": {
+      "schemaVersion": 1,
+      "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+      "config": {
+        "mode": "free",
+        "maxDurationHours": 48,
+        "marketRowSize": 5,
+        "fireGemCount": 16,
+        "fatigue": { "startTurn": 40, "damage": 1 },
+        "players": [
+          {
+            "seat": 0,
+            "team": 0,
+            "startingDeck": [
+              { "cardId": "gold", "count": 7 },
+              { "cardId": "ruby", "count": 1 },
+              { "cardId": "dagger", "count": 1 },
+              { "cardId": "shortsword", "count": 1 }
+            ],
+            "startingHealth": 50,
+            "powers": []
+          },
+          {
+            "seat": 1,
+            "team": 1,
+            "startingDeck": [
+              { "cardId": "gold", "count": 7 },
+              { "cardId": "ruby", "count": 1 },
+              { "cardId": "dagger", "count": 1 },
+              { "cardId": "shortsword", "count": 1 }
+            ],
+            "startingHealth": 50,
+            "powers": []
+          }
+        ],
+        "cardData": {
+          "dataVersion": "base-1",
+          "hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+        }
+      },
+      "turnNumber": 13,
+      "activeSeat": 0,
+      "phase": "betweenTurns",
+      "damageMultiplier": 1,
+      "marketExhaustedAtTurn": null,
+      "players": [
+        {
+          "seat": 0,
+          "playerId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "health": 31,
+          "handCount": 5,
+          "deckCount": 3,
+          "discard": [
+            { "instanceId": "c003", "cardId": "gold" },
+            { "instanceId": "c004", "cardId": "gold" },
+            { "instanceId": "c010", "cardId": "shortsword" },
+            { "instanceId": "c009", "cardId": "dagger" }
+          ],
+          "inPlay": [
+            { "instanceId": "m071", "cardId": "death-cultist", "exhausted": false, "damage": 0 }
+          ],
+          "gold": 0,
+          "combat": 0,
+          "pendingForcedDiscards": 0,
+          "buyModifier": null
+        },
+        {
+          "seat": 1,
+          "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "health": 23,
+          "handCount": 5,
+          "deckCount": 6,
+          "discard": [],
+          "inPlay": [],
+          "gold": 0,
+          "combat": 0,
+          "pendingForcedDiscards": 0,
+          "buyModifier": null
+        }
+      ],
+      "market": {
+        "row": [
+          { "instanceId": "m011", "cardId": "taxation" },
+          { "instanceId": "m044", "cardId": "bribe" },
+          { "instanceId": "m070", "cardId": "death-cultist" },
+          { "instanceId": "m090", "cardId": "spark" },
+          { "instanceId": "m075", "cardId": "rayla-endweaver" }
+        ],
+        "deck": [
+          { "instanceId": "m052", "cardId": "orc-grunt" },
+          { "instanceId": "m056", "cardId": "influence" },
+          { "instanceId": "m081", "cardId": "wolf-shaman" }
+        ],
+        "fireGemsCount": 10,
+        "sacrificePile": [
+          { "instanceId": "c101", "cardId": "gold" }
+        ]
+      }
+    }
+  }
+}

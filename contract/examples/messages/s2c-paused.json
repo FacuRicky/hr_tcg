@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "s2c.paused",
+  "messageId": "5d1e7b30-0000-4c1a-9b2d-00000000000c",
+  "payload": {
+    "pause": {
+      "disconnectedSeat": 1,
+      "decisionRemainingMs": 30000,
+      "pauseRemainingMs": 300000,
+      "canDecide": true
+    }
+  }
+}

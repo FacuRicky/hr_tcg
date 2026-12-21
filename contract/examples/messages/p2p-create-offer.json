@@ -1,0 +1,53 @@
+{
+  "protocolVersion": 1,
+  "type": "p2p.createOffer",
+  "messageId": "9a4f2c61-0000-4d3e-8f1a-000000000002",
+  "correlationId": "9a4f2c61-0000-4d3e-8f1a-000000000001",
+  "payload": {
+    "matchId": "7c9d2e4f-1b3a-4c5d-8e6f-2a4b6c8d0e1f",
+    "config": {
+      "mode": "free",
+      "maxDurationHours": 48,
+      "marketRowSize": 5,
+      "fireGemCount": 16,
+      "fatigue": { "startTurn": 40, "damage": 1 },
+      "players": [
+        {
+          "seat": 0,
+          "team": 0,
+          "startingDeck": [
+            { "cardId": "gold", "count": 7 },
+            { "cardId": "ruby", "count": 1 },
+            { "cardId": "dagger", "count": 1 },
+            { "cardId": "shortsword", "count": 1 }
+          ],
+          "startingHealth": 50,
+          "powers": []
+        },
+        {
+          "seat": 1,
+          "team": 1,
+          "startingDeck": [
+            { "cardId": "gold", "count": 7 },
+            { "cardId": "ruby", "count": 1 },
+            { "cardId": "dagger", "count": 1 },
+            { "cardId": "shortsword", "count": 1 }
+          ],
+          "startingHealth": 50,
+          "powers": []
+        }
+      ],
+      "cardData": {
+        "dataVersion": "base-1",
+        "hash": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+      }
+    },
+    "createdAtUtc": "2026-03-01T10:00:00Z",
+    "players": [
+      { "seat": 0, "playerId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "name": "Ana" },
+      { "seat": 1, "playerId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "name": "Bruno" }
+    ],
+    "matchCredential": "Mc7Nb6Vx5Cz4La3Ks2Jd1Hf0Gg9Fh8Dj7Sk6Al5Qw4E",
+    "seedCommitment": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
