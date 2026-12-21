@@ -72,6 +72,50 @@ Cambios:
 
 Comprobación: revisé todos los archivos de criterios buscando gastos automáticos y turnos terminados con cartas en la mano. Los encontrados son CA-125, CA-308, CA-511, CA-514 (R1) y CA-803; los demás ya jugaban la mano entera o no terminaban el turno. Verificación por lectura; markdownlint lo corre la sesión principal.
 
+## Segunda corrección por decisiones del humano (H-8 a H-13)
+
+El humano confirmó H-7 y decidió H-8 a H-13, que reemplazan lo que contradigan de H-4, H-5 y de la lista anterior de `cartas-orden-importa.md`. Las interpretaciones de la sesión que el humano tiene que confirmar quedan como I-1 a I-5 en `criterios/huecos-de-reglas.md`, sección 0.1. No toco `docs/02-diseno-solucion.md`: los cambios van como peticiones 7 y 9 (reescritas) y 13 a 15 (nuevas) en `criterios/trazabilidad.md`, sección 6.
+
+Cambios:
+
+- `cartas-orden-importa.md` (v2): la marca la llevan solo las 7 cartas de H-12 (Death Touch, The Rot, Dark Reward, Life Drain, Lys, Krythos, Tyrannor). Las 20 que antes llevaban marca o eran propuestas quedan sin marca, con una línea de motivo (I-2).
+- `criterios/huecos-de-reglas.md` (v3): sección 0 con H-1 a H-13 (H-4 corregida por H-8, H-5 reemplazada por H-13, H-7 confirmado) y sección 0.1 con I-1 a I-5. P-02 retirada; P-03 reducida a "con una elección pendiente solo se puede resolver o rendirse"; P-12 cambiada (la IA rechaza los "puedes sacrificar"); P-15 y P-16 actualizadas; P-19 y P-20 nuevas. CA-802 sin orden entre aliados; CA-803, CA-804, CA-807, CA-809 y CA-814 ajustados; CA-815 y CA-816 nuevos.
+- `criterios/turno-y-habilidades.md` (v3): CA-125 avisa solo de los gastos (y, con I-5, del combate y las compras), sin Fire Gem; CA-142 reescrito (un autosacrificio sin usar no genera aviso); CA-138 y CA-139 reescritos (Fire Gem sin marca; Death Touch cancela "Jugar todas"); H-4 → H-8 en "Cubre" de CA-109 a CA-112, CA-117 y CA-141; CA-119 y CA-135 con H-12 y H-11. Nuevos: CA-144 (contadores), CA-145 (resaltado), CA-146 y CA-147 (no atacar con cartas en la mano), CA-148 (recálculo, I-1), CA-149 (autosacrificio al final), CA-150 ("Jugar todas" se detiene al robar una carta con la marca).
+- `criterios/deshacer-y-registro.md` (v3): R1, CA-508, CA-509 y CA-514 recalculados para atacar con la mano vacía (estado S7-J: 8 G, 8 C; Bruno sigue terminando en 31); CA-510 juega la mano antes; CA-503 con I-3; CA-518 nuevo (sacrificar otra carta no se deshace).
+- `criterios/combate-y-guardias.md` (v2): nota de H-11 y la carta robada por Fire Bomb en CA-208.
+- `criterios/mercado.md` (v2): CA-314 juega toda la mano antes de atacar a Rasmus.
+- `criterios/ia.md` (v3): introducción con H-8, H-11 a H-13; CA-606 sin la marca de Influence; CA-609 con H-11; CA-611 con P-12 cambiada; CA-616 nuevo (Death Touch en la mano: la IA no se detiene, no sacrifica y ataca con la mano vacía).
+- `criterios/partida-libre.md`: CA-701 juega la mano antes de atacar.
+- `criterios/00-datos-de-ejemplo.md` (v3): convenciones de H-11 y de la marca; notas de S1 y S1-TO; variantes nuevas S3-W, S4-W, S7-DT y S9-DT; totales de S7 con la mano jugada.
+- `criterios/trazabilidad.md` (v3): tabla 1.1 con H-1 a H-13 e I-1 a I-5; filas de RF, DR y CL actualizadas; peticiones 7 y 9 reescritas, 3 y 11 ajustadas, 13 a 15 nuevas.
+- `hero-realms-digital-vs-fisico.md` (sección 4) y `nombres-de-cartas.md`: referencias a H-8 a H-13.
+
+Comprobación (por lectura, sin terminal): revisé los ataques de todos los criterios. Atacaban con cartas en la mano R1, CA-508, CA-509 (deshacer) y CA-314 (mercado); quedan corregidos. CA-807, CA-510 y CA-701 no lo decían y ahora lo dicen. Los demás ataques ya partían de la mano jugada. markdownlint lo corre la sesión principal.
+
+## Cierre (decisiones finales del humano)
+
+Decisiones:
+
+1. **H-12 cambia:** sacrificar una carta (la propia o cualquier otra de la mano o del descarte) se puede deshacer mientras no termine el turno. Solo son irreversibles las acciones que modifican el mazo (robar, revelar, barajar) o la tienda (comprar de la fila). DR-51 se mantiene. Consecuencias: P-10 se invierte (comprar de la fila con el mazo de mercado vacío es irreversible) y P-19 queda retirada.
+2. La marca "orden importa" se mantiene en las 7 cartas que sacrifican otra carta; el motivo es que el jugador puede querer sacrificar una carta que todavía está en su mano.
+3. Gold se llama **Oro**.
+4. Aprobadas: I-1 a I-5, P-01, P-03 a P-09, P-11 a P-18, P-20, y los nombres de cartas y facciones.
+
+Cambios:
+
+- `criterios/huecos-de-reglas.md` (v4): H-12 y H-13 reescritas; I-1 a I-5 aprobadas (I-3 amplía al sacrificio de otra carta); tabla de propuestas con columna de estado; P-10 invertida, P-19 retirada, P-12 sin el motivo de la irreversibilidad; CA-812 invertido (no se deshace); CA-815 sin P-19; CA-801 sin "aceptada en parte".
+- `criterios/deshacer-y-registro.md` (v4): CA-518 pasa a "sacrificar otra carta se puede deshacer" y la introducción lista los puntos sin retorno.
+- `criterios/turno-y-habilidades.md` (v4): CA-119 (el sacrificio se deshace); marcas **Propuesta** e **Interpretación** reemplazadas por la cita de la decisión en CA-125, CA-131, CA-134, CA-135, CA-139, CA-140, CA-148, CA-149 y CA-150.
+- `criterios/partida-y-red.md`, `ia.md`, `mercado.md`, `combate-y-guardias.md` y `partida-libre.md`: cabeceras y criterios sin marca de propuesta (CA-010, CA-011, CA-017, CA-022, CA-610, CA-611, CA-615, CA-616, CA-306, CA-307, CA-308, CA-211, CA-707).
+- `criterios/trazabilidad.md` (v4): 1.1 con I-1 a I-5 aprobadas y H-12 con CA-812; DR-50 y CL-24 actualizados; §5 sin pendientes; peticiones 3, 6, 7, 8, 9, 12, 13 y 14 ajustadas (la 14 ya no suma H-12 a DR-50 y agrega la compra de la fila con el mazo de mercado vacío).
+- `cartas-orden-importa.md` (v3): motivo nuevo de la marca, sin irreversibilidad; I-2 aprobada.
+- `nombres-de-cartas.md`: aprobado, Gold → Oro.
+- `hero-realms-digital-vs-fisico.md` (sección 4, fila Deshacer, y sección 5, punto 4) y `hero-realms-referencia.md` (introducción): referencias actualizadas.
+
+Supuesto de esta corrección: en CA-518, la elección del sacrificio forma parte de la jugada de Death Touch, así que un deshacer revierte las dos juntas (coherente con P-03: no hay estado intermedio con una elección pendiente). Lo confirma el contrato (T-007).
+
+Comprobación (por lectura, sin terminal): revisé todos los archivos de `docs/negocio/` buscando "Propuesta", "Interpretación", "pendiente", "Moneda" y "punto sin retorno" junto a un sacrificio. No queda ningún criterio marcado como propuesta pendiente. markdownlint lo corre la sesión principal.
+
 ## Vuelta atrás
 
 `git revert` del merge. Solo documentación; ningún código depende todavía de estos archivos.

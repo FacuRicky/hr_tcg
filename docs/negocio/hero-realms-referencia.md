@@ -4,7 +4,7 @@ Documento de conocimiento de dominio. Es la base del clon antes de aplicar cambi
 
 Las diferencias con el videojuego están en `hero-realms-digital-vs-fisico.md`.
 
-Los textos de las cartas están parafraseados en español. Los nombres van en inglés, como en el juego, para poder buscarlos. Los nombres en español que usará el juego están propuestos en `nombres-de-cartas.md`.
+Los textos de las cartas están parafraseados en español. Los nombres van en inglés, como en el juego, para poder buscarlos. Los nombres en español que usará el juego, aprobados por el humano, están en `nombres-de-cartas.md`.
 
 ## 1. Componentes del set base (144 cartas)
 

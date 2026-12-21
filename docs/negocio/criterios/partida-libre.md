@@ -1,6 +1,6 @@
 # Criterios: partida libre
 
-Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S8. Cómo se sincronizan los dos juegos lo decide T-007 (DO-12); estos criterios piden solo el comportamiento visible. Los criterios marcados **Propuesta** dependen de una decisión pendiente del humano (ver `huecos-de-reglas.md`).
+Estado: v1 (T-005). Datos: `00-datos-de-ejemplo.md`, situación S8. Cómo se sincronizan los dos juegos lo decide T-007 (DO-12); estos criterios piden solo el comportamiento visible. Las propuestas P-NN que citan los criterios están aprobadas por el humano (ver `huecos-de-reglas.md`).
 
 En S8 la partida se creó el 2026-03-01 a las 10:00 UTC y vence el 2026-03-03 a las 10:00 UTC. El último estado sincronizado es el final del turno 12 de Bruno: Ana 31 de vida, Bruno 28. En el turno 13, Ana tiene 5 C y Bruno no tiene guardias.
 
@@ -10,7 +10,7 @@ En S8 la partida se creó el 2026-03-01 a las 10:00 UTC y vence el 2026-03-03 a 
 
 - Cubre: RF-09b, CL-21, CL-14
 - Dado S8, el 2026-03-02 a las 21:00 UTC, con el juego de Bruno cerrado
-- Cuando Ana juega su turno 13, ataca a Bruno con 5 y termina el turno
+- Cuando Ana juega su turno 13, juega toda su mano, ataca a Bruno con 5 y termina el turno
 - Entonces en el juego de Ana Bruno queda con 23 de vida, el turno pasa a Bruno y la partida muestra que hay un movimiento pendiente de envío. No hay pausa, cuenta atrás ni aviso de abandono.
 
 ### CA-702 Entrega del movimiento y repetición
@@ -53,7 +53,7 @@ En S8 la partida se creó el 2026-03-01 a las 10:00 UTC y vence el 2026-03-03 a 
 - Cubre: RF-09
 - Dado S8, pero con Ana en 26 de vida en el último estado sincronizado (Bruno 28); el 2026-03-03 a las 09:30 UTC Ana juega su turno 13 y deja a Bruno en 23, con el juego de Bruno cerrado
 - Cuando Bruno abre su juego a las 12:00 UTC, después del límite
-- Entonces **Propuesta P-14:** el turno 13 no cuenta, porque no se entregó antes del límite. Los dos juegos usan el último estado sincronizado (Ana 26, Bruno 28) y gana Bruno con motivo "límite de 48 horas".
+- Entonces (P-14) el turno 13 no cuenta, porque no se entregó antes del límite. Los dos juegos usan el último estado sincronizado (Ana 26, Bruno 28) y gana Bruno con motivo "límite de 48 horas".
 
 ### CA-708 La desconexión no pausa la partida libre
 
