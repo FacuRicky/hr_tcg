@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- xUnit v2 (DA-04). Version exacta de cada paquete; ver docs/planes/T-010-tests.md.
+         No se usa xunit.v3: 4.x solo funciona con Microsoft.Testing.Platform y el SDK 10 pide
+         activarla en global.json para que "dotnet test" corra. AssemblyName y RootNamespace
+         vienen de Directory.Build.props. -->
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ADR 001, seccion 3.4: Tests depende de Motor, DTOs, Servidor e IA basica. No referencia Sim (ejecutable). -->
+    <ProjectReference Include="..\Rules\Rules.csproj" />
+    <ProjectReference Include="..\Protocol\Protocol.csproj" />
+    <ProjectReference Include="..\Server\Server.csproj" />
+    <ProjectReference Include="..\Ai\Ai.csproj" />
+  </ItemGroup>
+</Project>
